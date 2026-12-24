@@ -89,6 +89,105 @@
     document.getElementById("themeIconSun").style.display = isDark ? "none" : "block";
     document.getElementById("themeIconMoon").style.display = isDark ? "block" : "none";
     document.getElementById("themeLabel").textContent = isDark ? "Light Mode" : "Dark Mode";
+    const lSun = document.getElementById("landingSun");
+    const lMoon = document.getElementById("landingMoon");
+    if (lSun && lMoon) {
+      lSun.style.display = isDark ? "none" : "block";
+      lMoon.style.display = isDark ? "block" : "none";
+    }
+  }
+
+  function renderLanding() {
+    const state = Store.getState();
+    const stats = Store.getStats();
+    const preview = document.getElementById("heroPreviewCard");
+    const impact = document.getElementById("landingImpactStats");
+    if (!preview || !impact) return;
+
+    const topThree = state.initiatives.slice(0, 3);
+
+    preview.innerHTML = `
+      <div class="preview-head">
+        <div>
+          <div class="preview-eyebrow">Live Workspace Snapshot</div>
+          <div class="preview-title">Community Portfolio</div>
+        </div>
+        <span class="badge badge-on-track">Active</span>
+      </div>
+      <div class="preview-ring-row">
+        ${Charts.progressRing(stats.avgProgress, 92, 9)}
+        <div class="preview-mini-stats">
+          <div>
+            <div class="preview-mini-label">Active</div>
+            <div class="preview-mini-val">${stats.active}</div>
+          </div>
+          <div>
+            <div class="preview-mini-label">Volunteers</div>
+            <div class="preview-mini-val">${stats.totalVolunteers}</div>
+          </div>
+          <div>
+            <div class="preview-mini-label">Milestones</div>
+            <div class="preview-mini-val">${stats.totalMilestones - stats.pendingMilestones}/${stats.totalMilestones}</div>
+          </div>
+          <div>
+            <div class="preview-mini-label">Completed</div>
+            <div class="preview-mini-val">${stats.completed}</div>
+          </div>
+        </div>
+      </div>
+      <div class="preview-list">
+        ${topThree
+          .map((i) => {
+            const p = Store.getProgress(i);
+            const cls = i.status === "At Risk" ? "danger" : i.status === "Planning" ? "blue" : "";
+            return `
+              <div class="preview-item">
+                <div class="preview-item-top">
+                  <span>${esc(i.title)}</span>
+                  <span class="tabular" style="color:var(--primary)">${p}%</span>
+                </div>
+                <div class="progress-track progress-sm">
+                  <div class="progress-fill ${cls}" style="width:${p}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+
+    impact.innerHTML = `
+      <div class="impact-stat">
+        <div class="impact-value">${stats.active}</div>
+        <div class="impact-label">Active Initiatives</div>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-value">${stats.avgProgress}%</div>
+        <div class="impact-label">Average Completion</div>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-value">${stats.totalVolunteers}</div>
+        <div class="impact-label">Volunteers Engaged</div>
+      </div>
+      <div class="impact-stat">
+        <div class="impact-value">${stats.totalHours.toLocaleString()}</div>
+        <div class="impact-label">Community Hours Logged</div>
+      </div>
+    `;
+  }
+
+  function showLanding() {
+    renderLanding();
+    document.getElementById("landingPage").classList.remove("is-hidden");
+    document.getElementById("appShell").classList.add("is-hidden");
+    closeMobileSidebar();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function enterApp(view = "dashboard") {
+    document.getElementById("landingPage").classList.add("is-hidden");
+    document.getElementById("appShell").classList.remove("is-hidden");
+    navigate(view);
   }
 
   function updateSidebarStats() {
@@ -845,8 +944,21 @@
   // Event Listeners
   // ===================================================================
 
-  document.querySelectorAll(".nav-item").forEach((btn) => {
+  document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => navigate(btn.dataset.view));
+  });
+
+  document.querySelectorAll("[data-enter-app]").forEach((btn) => {
+    btn.addEventListener("click", () => enterApp(btn.dataset.enterApp));
+  });
+
+  document.querySelectorAll("[data-go-home]").forEach((el) => {
+    el.addEventListener("click", () => showLanding());
+  });
+
+  document.getElementById("landingThemeBtn").addEventListener("click", () => {
+    const next = Store.getTheme() === "dark" ? "light" : "dark";
+    applyTheme(next);
   });
 
   document.getElementById("newInitiativeBtn").addEventListener("click", () => openInitiativeModal(null));
@@ -1049,7 +1161,8 @@
     }
   });
 
-  // Initialize
+  // Initialize on the Homepage
   applyTheme(Store.getTheme());
   render();
+  renderLanding();
 })();

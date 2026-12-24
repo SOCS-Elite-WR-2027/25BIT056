@@ -8,13 +8,177 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <!-- Landing / Homepage View -->
+  <section class="landing-page" id="landingPage" aria-label="Progressa Homepage">
+    <header class="landing-nav">
+      <div class="landing-nav-inner">
+        <div class="brand landing-brand" data-go-home style="padding:0;cursor:pointer;">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21V10" />
+              <path d="M12 10C12 6.5 9.5 4 6 4c0 3.5 2.5 6 6 6Z" />
+              <path d="M12 14c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6Z" />
+              <path d="M5 21h14" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Progressa</span>
+            <span class="brand-tagline">Community Impact</span>
+          </div>
+        </div>
+
+        <nav class="landing-links" aria-label="Homepage links">
+          <a href="#features">Features</a>
+          <a href="#impact">Live Impact</a>
+          <a href="#how-it-works">How It Works</a>
+        </nav>
+
+        <div class="landing-actions">
+          <button class="icon-btn" id="landingThemeBtn" title="Toggle light/dark theme" aria-label="Toggle theme">
+            <svg id="landingSun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="landingMoon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button class="btn-secondary btn-sm" data-enter-app="initiatives">Explore</button>
+          <button class="btn-primary btn-sm" data-enter-app="dashboard">Get Started</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="landing-main">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">
+            <span class="hero-dot"></span>
+            Built for neighborhoods, teams &amp; civic leaders
+          </span>
+          <h1 class="hero-title">
+            Turn community ideas into <span class="hero-accent">measurable progress</span>.
+          </h1>
+          <p class="hero-desc">
+            Progressa brings every local initiative, milestone, volunteer, and budget into one clear workspace.
+            Coordinate projects effortlessly, celebrate completed goals, and share real-time impact reports—right from your browser.
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn-primary btn-lg" id="getStartedBtn" data-enter-app="dashboard">
+              <span>Get Started</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <button class="btn-secondary btn-lg" data-enter-app="initiatives">
+              Explore Initiatives
+            </button>
+          </div>
+          <div class="hero-trust">
+            <span>✓ Offline-ready local storage</span>
+            <span>✓ Zero setup required</span>
+            <span>✓ Light &amp; dark mode</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Live initiative preview">
+          <div class="preview-card" id="heroPreviewCard">
+            <!-- Populated dynamically with live store data -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Impact Strip -->
+      <section class="landing-impact" id="impact">
+        <div class="impact-grid" id="landingImpactStats">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Features Section -->
+      <section class="landing-section" id="features">
+        <div class="section-head">
+          <span class="section-tag">Why Progressa</span>
+          <h2>Everything your community needs to stay on track</h2>
+          <p>Simple, focused tools designed so organizers spend less time in spreadsheets and more time creating impact.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon green">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <h3>Smart Milestone Tracking</h3>
+            <p>Break initiatives into clear milestones with due dates. Checking tasks off automatically recalculates overall progress and highlights overdue items.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon purple">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3>Volunteer Coordination</h3>
+            <p>Manage contributors, primary roles, and hours logged across every project so everyone knows where help matters most.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon amber">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            </div>
+            <h3>Clear Impact Reporting</h3>
+            <p>Visualize progress by category, monitor budget utilization, and export clean CSV or JSON summaries for council or grant reviews.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section class="landing-section" id="how-it-works">
+        <div class="section-head">
+          <span class="section-tag">How It Works</span>
+          <h2>From idea to completed initiative in three steps</h2>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Create an Initiative</h3>
+            <p>Add a project title, category, location, target budget, and lead organizer in seconds.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Track Milestones &amp; Teams</h3>
+            <p>Assign volunteers, check off milestones from the detail view or Kanban board, and post live updates.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Measure &amp; Share Impact</h3>
+            <p>Review portfolio charts on the Overview dashboard and export reports whenever stakeholders need an update.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom CTA -->
+      <section class="landing-cta">
+        <div>
+          <h2>Ready to move your community forward?</h2>
+          <p>Jump straight into the interactive workspace—preloaded with realistic sample initiatives you can explore or customize.</p>
+        </div>
+        <button class="btn-cta-light btn-lg" data-enter-app="dashboard">
+          <span>Get Started Now</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </section>
+    </main>
+
+    <footer class="landing-footer">
+      <div class="landing-footer-inner">
+        <span><strong>Progressa</strong> — Community Initiative Tracking</span>
+        <div class="landing-footer-links">
+          <button class="footer-link" data-enter-app="dashboard">Overview</button>
+          <button class="footer-link" data-enter-app="initiatives">Initiatives</button>
+          <button class="footer-link" data-enter-app="milestones">Milestones</button>
+          <button class="footer-link" data-enter-app="reports">Reports</button>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <div class="app-shell is-hidden" id="appShell">
     <!-- Mobile overlay -->
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
     <!-- Sidebar Navigation -->
     <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
-      <div class="brand">
+      <div class="brand" data-go-home title="Back to Homepage" style="cursor:pointer;">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 21V10" />
@@ -30,6 +194,10 @@
       </div>
 
       <nav class="nav-list">
+        <button class="nav-item" id="navHomeBtn" data-go-home>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+          <span>Home</span>
+        </button>
         <button class="nav-item active" data-view="dashboard">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
           <span>Overview</span>
