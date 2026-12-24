@@ -962,11 +962,53 @@
   });
 
   // ===================================================================
-  // Lightweight Local Auth (Login / Register / Logout)
+  // Secure Client-Side Auth (Salted SHA-256, Lockout, Token Expiry)
+  // Note: For production multi-user deployments, move auth to a backend
+  //       server using HttpOnly Secure cookies and Argon2/bcrypt.
   // ===================================================================
 
   const USERS_KEY = "progressa_users_v1";
   const SESSION_KEY = "progressa_session_v1";
+  const LOCKOUT_KEY = "progressa_auth_lockout_v1";
+  const MAX_FAILED_ATTEMPTS = 5;
+  const LOCKOUT_MS = 30 * 1000;
+  const SESSION_SHORT_MS = 2 * 60 * 60 * 1000;  // 2 hours
+  const SESSION_LONG_MS = 24 * 60 * 60 * 1000;  // 24 hours
+  let lockoutTimer = null;
+
+  function toHex(buffer) {
+    return Array.from(new Uint8Array(buffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  function randomHex(byteLength = 16) {
+    const arr = new Uint8Array(byteLength);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.from(arr)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  async function hashPassword(password, salt) {
+    const combined = `${salt}:${password}`;
+    if (window.crypto && window.crypto.subtle) {
+      const data = new TextEncoder().encode(combined);
+      const digest = await window.crypto.subtle.digest("SHA-256", data);
+      return `sha256:${toHex(digest)}`;
+    }
+    // Lightweight fallback only if Web Crypto is unavailable (e.g. restricted origin)
+    let h = 2166136261;
+    for (let i = 0; i < combined.length; i++) {
+      h ^= combined.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return `fnv:${(h >>> 0).toString(16)}`;
+  }
 
   function loadUsers() {
     try {
@@ -980,18 +1022,93 @@
     localStorage.setItem(USERS_KEY, JSON.stringify(users));
   }
 
+  function getLockoutState() {
+    try {
+      return JSON.parse(localStorage.getItem(LOCKOUT_KEY)) || { attempts: 0, lockUntil: 0 };
+    } catch {
+      return { attempts: 0, lockUntil: 0 };
+    }
+  }
+
+  function setLockoutState(st) {
+    localStorage.setItem(LOCKOUT_KEY, JSON.stringify(st));
+  }
+
+  function clearLockoutState() {
+    localStorage.removeItem(LOCKOUT_KEY);
+    if (lockoutTimer) {
+      clearInterval(lockoutTimer);
+      lockoutTimer = null;
+    }
+    const btn = document.getElementById("loginSubmitBtn");
+    if (btn) btn.disabled = false;
+  }
+
+  function updateLockoutUI() {
+    const st = getLockoutState();
+    const remaining = Math.ceil((st.lockUntil - Date.now()) / 1000);
+    const btn = document.getElementById("loginSubmitBtn");
+    if (remaining > 0) {
+      if (btn) btn.disabled = true;
+      showAuthError("loginError", `Too many failed attempts. Please wait ${remaining}s before trying again.`);
+      if (!lockoutTimer) {
+        lockoutTimer = setInterval(() => {
+          const left = Math.ceil((getLockoutState().lockUntil - Date.now()) / 1000);
+          if (left <= 0) {
+            clearLockoutState();
+            showAuthError("loginError", "");
+          } else {
+            showAuthError("loginError", `Too many failed attempts. Please wait ${left}s before trying again.`);
+          }
+        }, 1000);
+      }
+      return true;
+    }
+    if (st.lockUntil > 0) clearLockoutState();
+    return false;
+  }
+
   function getSession() {
     try {
-      return JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
+      const s = JSON.parse(localStorage.getItem(SESSION_KEY));
+      if (!s || !s.token) return null;
+      if (s.expiresAt && Date.now() > s.expiresAt) {
+        localStorage.removeItem(SESSION_KEY);
+        return null;
+      }
+      return s;
     } catch {
       return null;
     }
   }
 
-  function setSession(user) {
-    if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-    else localStorage.removeItem(SESSION_KEY);
+  function setSession(user, remember = false) {
+    if (user) {
+      const now = Date.now();
+      const session = {
+        token: randomHex(24),
+        name: user.name,
+        email: user.email,
+        role: user.role || "Community Member",
+        ward: user.ward || "",
+        interests: user.interests || [],
+        createdAt: now,
+        expiresAt: now + (remember ? SESSION_LONG_MS : SESSION_SHORT_MS)
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } else {
+      localStorage.removeItem(SESSION_KEY);
+    }
     updateAuthUI();
+  }
+
+  function performLogout(message = "Signed out securely.") {
+    setSession(null);
+    closeLandingDrawer();
+    const loginPw = document.getElementById("loginPassword");
+    if (loginPw) loginPw.value = "";
+    showToast(message);
+    showLanding();
   }
 
   function updateAuthUI() {
@@ -1001,18 +1118,27 @@
     const mGuest = document.getElementById("mobileAuthGuest");
     const mUser = document.getElementById("mobileAuthUser");
     const nameEl = document.getElementById("authUserName");
-    if (!guest || !userNav) return;
+    const sideCard = document.getElementById("sidebarUserCard");
+    const sideAvatar = document.getElementById("sidebarUserAvatar");
+    const sideName = document.getElementById("sidebarUserName");
+    const sideRole = document.getElementById("sidebarUserRole");
+
     if (session) {
-      guest.classList.add("is-hidden");
-      userNav.classList.remove("is-hidden");
+      if (guest) guest.classList.add("is-hidden");
+      if (userNav) userNav.classList.remove("is-hidden");
       if (mGuest) mGuest.classList.add("is-hidden");
       if (mUser) mUser.classList.remove("is-hidden");
-      nameEl.textContent = session.name;
+      if (nameEl) nameEl.textContent = session.name;
+      if (sideCard) sideCard.classList.remove("is-hidden");
+      if (sideAvatar) sideAvatar.textContent = initials(session.name);
+      if (sideName) sideName.textContent = session.name;
+      if (sideRole) sideRole.textContent = session.role;
     } else {
-      guest.classList.remove("is-hidden");
-      userNav.classList.add("is-hidden");
+      if (guest) guest.classList.remove("is-hidden");
+      if (userNav) userNav.classList.add("is-hidden");
       if (mGuest) mGuest.classList.remove("is-hidden");
       if (mUser) mUser.classList.add("is-hidden");
+      if (sideCard) sideCard.classList.add("is-hidden");
     }
   }
 
@@ -1038,11 +1164,12 @@
 
   const mobileLogoutBtn = document.getElementById("mobileLogoutBtn");
   if (mobileLogoutBtn) {
-    mobileLogoutBtn.addEventListener("click", () => {
-      setSession(null);
-      closeLandingDrawer();
-      showToast("Signed out");
-    });
+    mobileLogoutBtn.addEventListener("click", () => performLogout());
+  }
+
+  const sidebarLogoutBtn = document.getElementById("sidebarLogoutBtn");
+  if (sidebarLogoutBtn) {
+    sidebarLogoutBtn.addEventListener("click", () => performLogout());
   }
 
   function showAuthError(id, msg) {
@@ -1056,6 +1183,7 @@
     btn.addEventListener("click", () => {
       showAuthError("loginError", "");
       showAuthError("registerError", "");
+      if (btn.dataset.openModal === "loginModal") updateLockoutUI();
       openModal(btn.dataset.openModal);
     });
   });
@@ -1066,34 +1194,76 @@
       closeModal(fromId);
       showAuthError("loginError", "");
       showAuthError("registerError", "");
+      if (toId === "loginModal") updateLockoutUI();
       openModal(toId);
     });
   });
 
-  document.getElementById("loginForm").addEventListener("submit", (e) => {
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (updateLockoutUI()) return;
+
     const email = document.getElementById("loginEmail").value.trim().toLowerCase();
     const password = document.getElementById("loginPassword").value;
+    const remember = document.getElementById("loginRemember").checked;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return showAuthError("loginError", "Please enter a valid email address.");
+    }
+    if (!password) {
+      return showAuthError("loginError", "Please enter your password.");
+    }
+
     const users = loadUsers();
-    const match = users.find((u) => u.email === email && u.password === password);
-    if (match) {
-      setSession({ name: match.name, email: match.email, role: match.role });
+    const userIndex = users.findIndex((u) => u.email === email);
+    let verified = false;
+
+    if (userIndex !== -1) {
+      const user = users[userIndex];
+      if (user.passwordHash && user.salt) {
+        const candidateHash = await hashPassword(password, user.salt);
+        verified = candidateHash === user.passwordHash;
+      } else if (user.password) {
+        // One-time migration for legacy plaintext entries
+        if (user.password === password) {
+          const salt = randomHex(16);
+          user.salt = salt;
+          user.passwordHash = await hashPassword(password, salt);
+          delete user.password;
+          saveUsers(users);
+          verified = true;
+        }
+      }
+    }
+
+    if (verified) {
+      const user = users[userIndex];
+      clearLockoutState();
+      setSession(user, remember);
+      e.target.reset();
+      showAuthError("loginError", "");
       closeModal("loginModal");
-      showToast(`Welcome back, ${match.name}!`);
+      showToast(`Welcome back, ${user.name}!`);
       enterApp("dashboard");
       return;
     }
-    if (users.length === 0) {
-      // Friendly first-time login fallback
-      const fallbackName = email.split("@")[0].replace(/[._-]+/g, " ");
-      const displayName = fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1);
-      setSession({ name: displayName, email, role: "Community Member" });
-      closeModal("loginModal");
-      showToast(`Signed in as ${displayName}`);
-      enterApp("dashboard");
-      return;
+
+    // Track failed attempt for brute-force lockout
+    const lock = getLockoutState();
+    const nextAttempts = (lock.attempts || 0) + 1;
+    if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
+      setLockoutState({ attempts: 0, lockUntil: Date.now() + LOCKOUT_MS });
+      updateLockoutUI();
+    } else {
+      setLockoutState({ attempts: nextAttempts, lockUntil: 0 });
+      const left = MAX_FAILED_ATTEMPTS - nextAttempts;
+      showAuthError(
+        "loginError",
+        users.length === 0
+          ? `No registered account found. Please register first. (${left} attempt${left === 1 ? "" : "s"} left)`
+          : `Invalid email or password. (${left} attempt${left === 1 ? "" : "s"} left before temporary lockout)`
+      );
     }
-    showAuthError("loginError", "Invalid email or password. Please try again or register a new account.");
   });
 
   // Show / Hide password toggles
@@ -1141,7 +1311,7 @@
     });
   }
 
-  document.getElementById("registerForm").addEventListener("submit", (e) => {
+  document.getElementById("registerForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("regName").value.trim();
     const email = document.getElementById("regEmail").value.trim().toLowerCase();
@@ -1178,10 +1348,24 @@
     if (users.some((u) => u.email === email)) {
       return showAuthError("registerError", "An account with this email already exists. Please login instead.");
     }
-    const account = { name, email, phone, role, ward, interests, password, createdAt: new Date().toISOString() };
+
+    const salt = randomHex(16);
+    const passwordHash = await hashPassword(password, salt);
+    const account = {
+      name,
+      email,
+      phone,
+      role,
+      ward,
+      interests,
+      salt,
+      passwordHash,
+      createdAt: new Date().toISOString()
+    };
     users.push(account);
     saveUsers(users);
-    setSession({ name, email, role, ward, interests });
+    clearLockoutState();
+    setSession(account, false);
     e.target.reset();
     if (pwFill && pwLabel) {
       pwFill.style.width = "0%";
@@ -1194,10 +1378,7 @@
     enterApp("dashboard");
   });
 
-  document.getElementById("logoutBtn").addEventListener("click", () => {
-    setSession(null);
-    showToast("Signed out");
-  });
+  document.getElementById("logoutBtn").addEventListener("click", () => performLogout());
 
   document.getElementById("newInitiativeBtn").addEventListener("click", () => openInitiativeModal(null));
 
