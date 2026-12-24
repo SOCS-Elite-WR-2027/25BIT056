@@ -1096,22 +1096,101 @@
     showAuthError("loginError", "Invalid email or password. Please try again or register a new account.");
   });
 
+  // Show / Hide password toggles
+  document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.dataset.togglePw);
+      if (!input) return;
+      const reveal = input.type === "password";
+      input.type = reveal ? "text" : "password";
+      btn.textContent = reveal ? "Hide" : "Show";
+      btn.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+    });
+  });
+
+  // Live password strength indicator
+  const regPwInput = document.getElementById("regPassword");
+  const pwFill = document.getElementById("pwStrengthFill");
+  const pwLabel = document.getElementById("pwStrengthLabel");
+  if (regPwInput && pwFill && pwLabel) {
+    regPwInput.addEventListener("input", () => {
+      const val = regPwInput.value;
+      if (!val) {
+        pwFill.style.width = "0%";
+        pwLabel.textContent = "Enter password";
+        pwLabel.style.color = "var(--text-muted)";
+        return;
+      }
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/\d/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
+
+      const levels = [
+        { w: "25%", c: "var(--danger)", t: "Weak" },
+        { w: "50%", c: "var(--amber)", t: "Fair" },
+        { w: "75%", c: "var(--info)", t: "Good" },
+        { w: "100%", c: "var(--primary)", t: "Strong" }
+      ];
+      const lv = levels[Math.max(0, Math.min(3, score - 1))];
+      pwFill.style.width = lv.w;
+      pwFill.style.background = lv.c;
+      pwLabel.textContent = lv.t;
+      pwLabel.style.color = lv.c;
+    });
+  }
+
   document.getElementById("registerForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const name = document.getElementById("regName").value.trim();
     const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const phone = document.getElementById("regPhone").value.trim();
     const role = document.getElementById("regRole").value;
+    const ward = document.getElementById("regWard").value.trim();
+    const interests = Array.from(
+      document.querySelectorAll("#regInterests input[type='checkbox']:checked")
+    ).map((cb) => cb.value);
     const password = document.getElementById("regPassword").value;
+    const confirmPassword = document.getElementById("regConfirmPassword").value;
+    const terms = document.getElementById("regTerms").checked;
+
+    if (name.length < 2) {
+      return showAuthError("registerError", "Please enter your full name (at least 2 characters).");
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return showAuthError("registerError", "Please enter a valid email address.");
+    }
+    if (phone && phone.replace(/\D/g, "").length < 7) {
+      return showAuthError("registerError", "Please enter a valid phone number or leave it blank.");
+    }
+    if (password.length < 6) {
+      return showAuthError("registerError", "Password must be at least 6 characters long.");
+    }
+    if (password !== confirmPassword) {
+      return showAuthError("registerError", "Passwords do not match. Please re-enter them.");
+    }
+    if (!terms) {
+      return showAuthError("registerError", "Please agree to the community guidelines to continue.");
+    }
+
     const users = loadUsers();
     if (users.some((u) => u.email === email)) {
       return showAuthError("registerError", "An account with this email already exists. Please login instead.");
     }
-    const account = { name, email, role, password };
+    const account = { name, email, phone, role, ward, interests, password, createdAt: new Date().toISOString() };
     users.push(account);
     saveUsers(users);
-    setSession({ name, email, role });
+    setSession({ name, email, role, ward, interests });
+    e.target.reset();
+    if (pwFill && pwLabel) {
+      pwFill.style.width = "0%";
+      pwLabel.textContent = "Enter password";
+      pwLabel.style.color = "var(--text-muted)";
+    }
+    showAuthError("registerError", "");
     closeModal("registerModal");
-    showToast(`Account created! Welcome, ${name}.`);
+    showToast(`Account created! Welcome to Progressa, ${name}.`);
     enterApp("dashboard");
   });
 
