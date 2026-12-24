@@ -1185,6 +1185,91 @@ button {
   line-height: 1.4;
 }
 
+/* Role Badges & Access Matrix */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.role-badge-admin {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.role-badge-coordinator {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.role-badge-member {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.role-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.role-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.role-card.active-role {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.role-card h3 {
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+.role-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.role-perm-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.perm-yes {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.perm-no {
+  color: var(--text-muted);
+}
+
+@media (max-width: 960px) {
+  .role-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Main Area */
 .main-area {
   flex: 1;

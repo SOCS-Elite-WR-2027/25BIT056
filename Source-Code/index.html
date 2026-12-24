@@ -325,6 +325,10 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
           <span>Reports</span>
         </button>
+        <button class="nav-item" data-view="roles">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Roles &amp; Access</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -571,13 +575,11 @@
             <input type="tel" id="regPhone" placeholder="+91 98765 43210" autocomplete="tel" />
           </div>
           <div class="form-group">
-            <label for="regRole">Role / Community Group <span class="req">*</span></label>
+            <label for="regRole">Role <span class="req">*</span></label>
             <select id="regRole" required>
-              <option value="Community Organizer">Community Organizer</option>
-              <option value="Volunteer">Volunteer</option>
-              <option value="Project Lead">Project Lead</option>
-              <option value="Coordinator">Coordinator</option>
-              <option value="Student Member">Student Member</option>
+              <option value="Member" selected>Member — View, comment &amp; track tasks</option>
+              <option value="Coordinator">Coordinator — Manage initiatives &amp; teams</option>
+              <option value="Admin">Admin — Full access &amp; role management</option>
             </select>
           </div>
         </div>

@@ -29,8 +29,58 @@
     detail: { title: "Initiative Detail", sub: "Manage milestones, team volunteers, and live updates" },
     milestones: { title: "Milestones Board", sub: "Cross-initiative tracker for upcoming, overdue, and finished work" },
     volunteers: { title: "Volunteers", sub: "Recognize community contributors and track hours logged" },
-    reports: { title: "Reports & Export", sub: "Measure category outcomes and export initiative records" }
+    reports: { title: "Reports & Export", sub: "Measure category outcomes and export initiative records" },
+    roles: { title: "Roles & Access", sub: "Admin, Coordinator, and Member permissions and account roles" }
   };
+
+  const VALID_ROLES = ["Admin", "Coordinator", "Member"];
+  const ROLE_PERMISSIONS = {
+    Admin: [
+      "create_initiative", "edit_initiative", "delete_initiative",
+      "manage_milestones", "manage_volunteers", "post_comment",
+      "export_reports", "reset_data", "manage_roles"
+    ],
+    Coordinator: [
+      "create_initiative", "edit_initiative",
+      "manage_milestones", "manage_volunteers", "post_comment",
+      "export_reports"
+    ],
+    Member: [
+      "toggle_milestone", "post_comment", "export_reports"
+    ]
+  };
+
+  function normalizeRole(role) {
+    const r = String(role || "").toLowerCase();
+    if (r === "admin") return "Admin";
+    if (r === "coordinator" || r === "project lead" || r === "community organizer") return "Coordinator";
+    return "Member";
+  }
+
+  function getActiveRole() {
+    const s = getSession();
+    return s ? normalizeRole(s.role) : "Admin";
+  }
+
+  function can(action) {
+    const role = getActiveRole();
+    const perms = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.Member;
+    if (action === "toggle_milestone") return true;
+    return perms.includes(action);
+  }
+
+  function requireRole(action, label) {
+    if (can(action)) return true;
+    const role = getActiveRole();
+    showToast(`${role} role cannot ${label}. Ask an Admin or Coordinator.`);
+    return false;
+  }
+
+  function roleBadge(role) {
+    const norm = normalizeRole(role);
+    const cls = norm.toLowerCase();
+    return `<span class="role-badge role-badge-${cls}">${esc(norm)}</span>`;
+  }
 
   const STATUS_COLORS = {
     "On Track": "var(--primary)",
@@ -879,6 +929,168 @@
     `;
   }
 
+  function renderRoles() {
+    const session = getSession();
+    const activeRole = getActiveRole();
+    const users = loadUsers();
+
+    const cards = [
+      {
+        role: "Admin",
+        desc: "Full platform governance, initiative deletion, data resets, and user role assignments.",
+        perms: [
+          "Create, edit & delete initiatives",
+          "Add, edit & delete milestones",
+          "Manage volunteers & assignments",
+          "Export reports & reset demo data",
+          "Promote/demote user roles"
+        ]
+      },
+      {
+        role: "Coordinator",
+        desc: "Day-to-day initiative delivery, team management, milestone tracking, and reporting.",
+        perms: [
+          "Create & edit initiatives",
+          "Add, toggle & delete milestones",
+          "Assign & remove volunteers",
+          "Post updates & export reports",
+          "No delete initiative / reset / role admin"
+        ]
+      },
+      {
+        role: "Member",
+        desc: "Community participant who views initiatives, updates milestones, and posts field notes.",
+        perms: [
+          "View dashboard, initiatives & reports",
+          "Check off completed milestones",
+          "Post community updates & comments",
+          "Export CSV / JSON summaries",
+          "Read-only for project settings"
+        ]
+      }
+    ];
+
+    const matrix = [
+      { label: "View initiatives & dashboards", a: true, c: true, m: true },
+      { label: "Toggle milestones & post comments", a: true, c: true, m: true },
+      { label: "Create & edit initiatives", a: true, c: true, m: false },
+      { label: "Manage volunteers & add/delete milestones", a: true, c: true, m: false },
+      { label: "Delete initiatives", a: true, c: false, m: false },
+      { label: "Reset demo data", a: true, c: false, m: false },
+      { label: "Manage Admin / Coordinator / Member roles", a: true, c: false, m: false }
+    ];
+
+    viewContainer.innerHTML = `
+      <section class="card" style="margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+        <div>
+          <h2 class="card-title">Current Access Level</h2>
+          <p class="card-subtitle">
+            ${session
+              ? `Signed in as <strong>${esc(session.name)}</strong> (${esc(session.email)}) with role:`
+              : `Viewing as Guest preview (full demo permissions). Register or Login to use a specific role.`}
+          </p>
+        </div>
+        <div>${roleBadge(activeRole)}</div>
+      </section>
+
+      <section class="role-cards-grid">
+        ${cards
+          .map(
+            (card) => `
+          <article class="role-card ${activeRole === card.role ? "active-role" : ""}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <h3>${card.role}</h3>
+              ${roleBadge(card.role)}
+            </div>
+            <p>${card.desc}</p>
+            <ul class="role-perm-list">
+              ${card.perms.map((p) => `<li>${p}</li>`).join("")}
+            </ul>
+          </article>
+        `
+          )
+          .join("")}
+      </section>
+
+      <section class="card table-wrap" style="margin-bottom:18px">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Permission Matrix</h2>
+            <p class="card-subtitle">Comparison of Admin, Coordinator, and Member capabilities</p>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Admin</th>
+              <th>Coordinator</th>
+              <th>Member</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${matrix
+              .map(
+                (row) => `
+              <tr>
+                <td>${row.label}</td>
+                <td>${row.a ? `<span class="perm-yes">✓ Yes</span>` : `<span class="perm-no">—</span>`}</td>
+                <td>${row.c ? `<span class="perm-yes">✓ Yes</span>` : `<span class="perm-no">—</span>`}</td>
+                <td>${row.m ? `<span class="perm-yes">✓ Yes</span>` : `<span class="perm-no">—</span>`}</td>
+              </tr>
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card table-wrap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Registered Accounts (${users.length})</h2>
+            <p class="card-subtitle">Admins can assign Admin, Coordinator, or Member roles to registered users.</p>
+          </div>
+        </div>
+        ${users.length
+          ? `<table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Ward</th>
+                  <th>Role</th>
+                  <th>Change Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${users
+                  .map((u) => {
+                    const norm = normalizeRole(u.role);
+                    return `
+                      <tr>
+                        <td><strong>${esc(u.name)}</strong></td>
+                        <td>${esc(u.email)}</td>
+                        <td>${esc(u.ward || "—")}</td>
+                        <td>${roleBadge(norm)}</td>
+                        <td>
+                          ${can("manage_roles")
+                            ? `<select class="select-input" data-change-user-role="${esc(u.email)}" aria-label="Change role for ${esc(u.name)}">
+                                ${VALID_ROLES.map((r) => `<option value="${r}" ${norm === r ? "selected" : ""}>${r}</option>`).join("")}
+                              </select>`
+                            : `<span class="card-subtitle">Admin only</span>`}
+                        </td>
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>`
+          : `<div class="empty-state"><p>No registered accounts yet. Use <strong>Register</strong> on the homepage to create an Admin, Coordinator, or Member account.</p></div>`}
+      </section>
+    `;
+  }
+
   function render() {
     updateSidebarStats();
     switch (ui.view) {
@@ -888,6 +1100,7 @@
       case "milestones": renderMilestones(); break;
       case "volunteers": renderVolunteers(); break;
       case "reports": renderReports(); break;
+      case "roles": renderRoles(); break;
       default: renderDashboard();
     }
   }
@@ -1380,7 +1593,10 @@
 
   document.getElementById("logoutBtn").addEventListener("click", () => performLogout());
 
-  document.getElementById("newInitiativeBtn").addEventListener("click", () => openInitiativeModal(null));
+  document.getElementById("newInitiativeBtn").addEventListener("click", () => {
+    if (!requireRole("create_initiative", "create initiatives")) return;
+    openInitiativeModal(null);
+  });
 
   document.getElementById("quickThemeBtn").addEventListener("click", () => {
     const next = Store.getTheme() === "dark" ? "light" : "dark";
@@ -1481,6 +1697,7 @@
 
     const deleteMs = e.target.closest("[data-delete-ms]");
     if (deleteMs) {
+      if (!requireRole("manage_milestones", "delete milestones")) return;
       Store.deleteMilestone(ui.selectedInitiativeId, deleteMs.dataset.deleteMs);
       showToast("Milestone removed");
       return render();
@@ -1496,16 +1713,19 @@
 
     const remVol = e.target.closest("[data-remove-vol]");
     if (remVol) {
+      if (!requireRole("manage_volunteers", "remove volunteers")) return;
       Store.removeVolunteer(remVol.dataset.removeVol);
       showToast("Volunteer removed");
       return render();
     }
 
     if (e.target.closest("#editInitBtn")) {
+      if (!requireRole("edit_initiative", "edit initiatives")) return;
       return openInitiativeModal(Store.getInitiativeById(ui.selectedInitiativeId));
     }
 
     if (e.target.closest("#deleteInitBtn")) {
+      if (!requireRole("delete_initiative", "delete initiatives")) return;
       if (confirm("Delete this initiative and its milestones? This cannot be undone.")) {
         Store.deleteInitiative(ui.selectedInitiativeId);
         showToast("Initiative deleted");
@@ -1515,10 +1735,12 @@
     }
 
     if (e.target.closest("#addVolForInitBtn")) {
+      if (!requireRole("manage_volunteers", "assign volunteers")) return;
       return openVolunteerModal(ui.selectedInitiativeId);
     }
 
     if (e.target.closest("#openAddVolunteerBtn")) {
+      if (!requireRole("manage_volunteers", "add volunteers")) return;
       return openVolunteerModal("");
     }
 
@@ -1533,6 +1755,7 @@
     }
 
     if (e.target.closest("#resetDataBtn")) {
+      if (!requireRole("reset_data", "reset demo data")) return;
       if (confirm("Reset all initiatives, milestones, and volunteers back to demo data?")) {
         Store.resetDemoData();
         showToast("Demo data restored");
@@ -1543,6 +1766,26 @@
 
   // Delegated change handler inside viewContainer
   viewContainer.addEventListener("change", (e) => {
+    if (e.target.dataset && e.target.dataset.changeUserRole) {
+      if (!requireRole("manage_roles", "change user roles")) return render();
+      const targetEmail = e.target.dataset.changeUserRole;
+      const newRole = normalizeRole(e.target.value);
+      const users = loadUsers();
+      const user = users.find((u) => u.email === targetEmail);
+      if (user) {
+        user.role = newRole;
+        saveUsers(users);
+        const sess = getSession();
+        if (sess && sess.email === targetEmail) {
+          sess.role = newRole;
+          localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+          updateAuthUI();
+        }
+        showToast(`Updated ${user.name}'s role to ${newRole}`);
+        render();
+      }
+      return;
+    }
     if (e.target.id === "categoryFilterSelect") {
       ui.categoryFilter = e.target.value;
       render();
@@ -1550,6 +1793,7 @@
       ui.sortBy = e.target.value;
       render();
     } else if (e.target.id === "detailStatusSelect") {
+      if (!requireRole("edit_initiative", "change initiative status")) return render();
       Store.setInitiativeStatus(ui.selectedInitiativeId, e.target.value);
       showToast(`Status set to ${e.target.value}`);
       render();
