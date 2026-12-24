@@ -961,6 +961,130 @@
     applyTheme(next);
   });
 
+  // ===================================================================
+  // Lightweight Local Auth (Login / Register / Logout)
+  // ===================================================================
+
+  const USERS_KEY = "progressa_users_v1";
+  const SESSION_KEY = "progressa_session_v1";
+
+  function loadUsers() {
+    try {
+      return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+
+  function getSession() {
+    try {
+      return JSON.parse(localStorage.getItem(SESSION_KEY)) || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function setSession(user) {
+    if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    else localStorage.removeItem(SESSION_KEY);
+    updateAuthUI();
+  }
+
+  function updateAuthUI() {
+    const session = getSession();
+    const guest = document.getElementById("authNavGuest");
+    const userNav = document.getElementById("authNavUser");
+    const nameEl = document.getElementById("authUserName");
+    if (!guest || !userNav) return;
+    if (session) {
+      guest.classList.add("is-hidden");
+      userNav.classList.remove("is-hidden");
+      nameEl.textContent = session.name;
+    } else {
+      guest.classList.remove("is-hidden");
+      userNav.classList.add("is-hidden");
+    }
+  }
+
+  function showAuthError(id, msg) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle("is-hidden", !msg);
+  }
+
+  document.querySelectorAll("[data-open-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      showAuthError("loginError", "");
+      showAuthError("registerError", "");
+      openModal(btn.dataset.openModal);
+    });
+  });
+
+  document.querySelectorAll("[data-switch-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [fromId, toId] = btn.dataset.switchModal.split("|");
+      closeModal(fromId);
+      showAuthError("loginError", "");
+      showAuthError("registerError", "");
+      openModal(toId);
+    });
+  });
+
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
+    const users = loadUsers();
+    const match = users.find((u) => u.email === email && u.password === password);
+    if (match) {
+      setSession({ name: match.name, email: match.email, role: match.role });
+      closeModal("loginModal");
+      showToast(`Welcome back, ${match.name}!`);
+      enterApp("dashboard");
+      return;
+    }
+    if (users.length === 0) {
+      // Friendly first-time login fallback
+      const fallbackName = email.split("@")[0].replace(/[._-]+/g, " ");
+      const displayName = fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1);
+      setSession({ name: displayName, email, role: "Community Member" });
+      closeModal("loginModal");
+      showToast(`Signed in as ${displayName}`);
+      enterApp("dashboard");
+      return;
+    }
+    showAuthError("loginError", "Invalid email or password. Please try again or register a new account.");
+  });
+
+  document.getElementById("registerForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const role = document.getElementById("regRole").value;
+    const password = document.getElementById("regPassword").value;
+    const users = loadUsers();
+    if (users.some((u) => u.email === email)) {
+      return showAuthError("registerError", "An account with this email already exists. Please login instead.");
+    }
+    const account = { name, email, role, password };
+    users.push(account);
+    saveUsers(users);
+    setSession({ name, email, role });
+    closeModal("registerModal");
+    showToast(`Account created! Welcome, ${name}.`);
+    enterApp("dashboard");
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    setSession(null);
+    showToast("Signed out");
+  });
+
   document.getElementById("newInitiativeBtn").addEventListener("click", () => openInitiativeModal(null));
 
   document.getElementById("quickThemeBtn").addEventListener("click", () => {
@@ -1163,6 +1287,7 @@
 
   // Initialize on the Homepage
   applyTheme(Store.getTheme());
+  updateAuthUI();
   render();
   renderLanding();
 })();

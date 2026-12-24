@@ -28,9 +28,10 @@
         </div>
 
         <nav class="landing-links" aria-label="Homepage links">
+          <a href="#home" class="active-link">Home</a>
+          <a href="#about">About</a>
           <a href="#features">Features</a>
-          <a href="#impact">Live Impact</a>
-          <a href="#how-it-works">How It Works</a>
+          <button type="button" class="nav-link-btn" data-enter-app="dashboard">Dashboard</button>
         </nav>
 
         <div class="landing-actions">
@@ -38,15 +39,22 @@
             <svg id="landingSun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
             <svg id="landingMoon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
-          <button class="btn-secondary btn-sm" data-enter-app="initiatives">Explore</button>
-          <button class="btn-primary btn-sm" data-enter-app="dashboard">Get Started</button>
+          <div class="auth-nav-guest" id="authNavGuest">
+            <button class="btn-ghost btn-sm" id="openLoginBtn" data-open-modal="loginModal">Login</button>
+            <button class="btn-primary btn-sm" id="openRegisterBtn" data-open-modal="registerModal">Register</button>
+          </div>
+          <div class="auth-nav-user is-hidden" id="authNavUser">
+            <span class="auth-user-pill" id="authUserName">Member</span>
+            <button class="btn-secondary btn-sm" data-enter-app="dashboard">Dashboard</button>
+            <button class="btn-ghost btn-sm" id="logoutBtn">Logout</button>
+          </div>
         </div>
       </div>
     </header>
 
     <main class="landing-main">
       <!-- Hero Section -->
-      <section class="hero">
+      <section class="hero" id="home">
         <div class="hero-copy">
           <span class="hero-eyebrow">
             <span class="hero-dot"></span>
@@ -86,6 +94,44 @@
       <section class="landing-impact" id="impact">
         <div class="impact-grid" id="landingImpactStats">
           <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section class="landing-section" id="about">
+        <div class="about-grid">
+          <div class="about-copy">
+            <span class="section-tag">About Progressa</span>
+            <h2>Built to make neighborhood action transparent and unstoppable</h2>
+            <p>
+              Progressa is a lightweight, community-first initiative tracking platform created for local organizers,
+              student clubs, municipal teams, and volunteer groups. Instead of juggling scattered spreadsheets and chat threads,
+              everyone shares one clear view of goals, milestones, budgets, and progress.
+            </p>
+            <div class="about-highlights">
+              <div class="about-point">
+                <strong>Transparent Milestones</strong>
+                <span>Every team member can see what is completed, upcoming, or overdue at a glance.</span>
+              </div>
+              <div class="about-point">
+                <strong>Privacy &amp; Offline Friendly</strong>
+                <span>All data persists right in your browser using local storage—no external server required to start.</span>
+              </div>
+            </div>
+          </div>
+          <div class="about-card">
+            <div class="about-card-stat">
+              <span class="about-card-label">Our Mission</span>
+              <p class="about-card-quote">“Empower every community group to plan boldly, track honestly, and celebrate every milestone together.”</p>
+            </div>
+            <div class="about-card-tags">
+              <span class="chip">Environment</span>
+              <span class="chip">Education</span>
+              <span class="chip">Health</span>
+              <span class="chip">Infrastructure</span>
+              <span class="chip">Civic Tech</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -163,10 +209,11 @@
       <div class="landing-footer-inner">
         <span><strong>Progressa</strong> — Community Initiative Tracking</span>
         <div class="landing-footer-links">
-          <button class="footer-link" data-enter-app="dashboard">Overview</button>
-          <button class="footer-link" data-enter-app="initiatives">Initiatives</button>
-          <button class="footer-link" data-enter-app="milestones">Milestones</button>
-          <button class="footer-link" data-enter-app="reports">Reports</button>
+          <a href="#home" class="footer-link" style="text-decoration:none">Home</a>
+          <a href="#about" class="footer-link" style="text-decoration:none">About</a>
+          <button class="footer-link" data-open-modal="loginModal">Login</button>
+          <button class="footer-link" data-open-modal="registerModal">Register</button>
+          <button class="footer-link" data-enter-app="dashboard">Dashboard</button>
         </div>
       </div>
     </footer>
@@ -381,6 +428,77 @@
           <button type="button" class="btn-secondary" data-close-modal="volunteerModal">Cancel</button>
           <button type="submit" class="btn-primary">Add Volunteer</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal-overlay" id="loginModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+      <div class="modal-header">
+        <h2 id="loginModalTitle">Welcome back</h2>
+        <button class="icon-btn" data-close-modal="loginModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="loginForm" class="modal-body">
+        <p class="card-subtitle">Sign in to manage your community initiatives and track milestones.</p>
+        <div class="form-group">
+          <label for="loginEmail">Email Address <span class="req">*</span></label>
+          <input type="email" id="loginEmail" required placeholder="you@community.org" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password <span class="req">*</span></label>
+          <input type="password" id="loginPassword" required minlength="4" placeholder="Enter your password" />
+        </div>
+        <div class="auth-error is-hidden" id="loginError"></div>
+        <button type="submit" class="btn-primary" style="width:100%;justify-content:center;padding:10px 14px;">Login to Dashboard</button>
+        <p class="auth-switch">
+          Don’t have an account?
+          <button type="button" class="auth-switch-link" data-switch-modal="loginModal|registerModal">Register</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div class="modal-overlay" id="registerModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
+      <div class="modal-header">
+        <h2 id="registerModalTitle">Create your account</h2>
+        <button class="icon-btn" data-close-modal="registerModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="registerForm" class="modal-body">
+        <p class="card-subtitle">Join Progressa to launch initiatives, log volunteer hours, and share progress.</p>
+        <div class="form-group">
+          <label for="regName">Full Name <span class="req">*</span></label>
+          <input type="text" id="regName" required placeholder="e.g., Manoj Kumar" />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Address <span class="req">*</span></label>
+          <input type="email" id="regEmail" required placeholder="you@community.org" />
+        </div>
+        <div class="form-group">
+          <label for="regRole">Role / Group</label>
+          <select id="regRole">
+            <option value="Community Organizer">Community Organizer</option>
+            <option value="Volunteer">Volunteer</option>
+            <option value="Project Lead">Project Lead</option>
+            <option value="Coordinator">Coordinator</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password <span class="req">*</span></label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="Minimum 6 characters" />
+        </div>
+        <div class="auth-error is-hidden" id="registerError"></div>
+        <button type="submit" class="btn-primary" style="width:100%;justify-content:center;padding:10px 14px;">Create Account</button>
+        <p class="auth-switch">
+          Already have an account?
+          <button type="button" class="auth-switch-link" data-switch-modal="registerModal|loginModal">Login</button>
+        </p>
       </form>
     </div>
   </div>
