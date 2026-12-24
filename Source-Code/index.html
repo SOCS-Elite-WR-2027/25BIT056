@@ -48,6 +48,26 @@
             <button class="btn-secondary btn-sm" data-enter-app="dashboard">Dashboard</button>
             <button class="btn-ghost btn-sm" id="logoutBtn">Logout</button>
           </div>
+          <button class="icon-btn landing-menu-btn" id="landingMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="landingMobileDrawer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer for Homepage -->
+      <div class="landing-mobile-drawer is-hidden" id="landingMobileDrawer" aria-label="Mobile homepage navigation">
+        <a href="#home" class="mobile-drawer-link">Home</a>
+        <a href="#about" class="mobile-drawer-link">About</a>
+        <a href="#features" class="mobile-drawer-link">Features</a>
+        <button type="button" class="mobile-drawer-link" data-enter-app="dashboard">Dashboard</button>
+        <div class="mobile-drawer-divider"></div>
+        <div class="mobile-drawer-auth" id="mobileAuthGuest">
+          <button type="button" class="btn-secondary" data-open-modal="loginModal">Login</button>
+          <button type="button" class="btn-primary" data-open-modal="registerModal">Register</button>
+        </div>
+        <div class="mobile-drawer-auth is-hidden" id="mobileAuthUser">
+          <button type="button" class="btn-primary" data-enter-app="dashboard">Open Dashboard</button>
+          <button type="button" class="btn-ghost" id="mobileLogoutBtn">Logout</button>
         </div>
       </div>
     </header>

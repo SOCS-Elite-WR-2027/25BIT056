@@ -998,16 +998,51 @@
     const session = getSession();
     const guest = document.getElementById("authNavGuest");
     const userNav = document.getElementById("authNavUser");
+    const mGuest = document.getElementById("mobileAuthGuest");
+    const mUser = document.getElementById("mobileAuthUser");
     const nameEl = document.getElementById("authUserName");
     if (!guest || !userNav) return;
     if (session) {
       guest.classList.add("is-hidden");
       userNav.classList.remove("is-hidden");
+      if (mGuest) mGuest.classList.add("is-hidden");
+      if (mUser) mUser.classList.remove("is-hidden");
       nameEl.textContent = session.name;
     } else {
       guest.classList.remove("is-hidden");
       userNav.classList.add("is-hidden");
+      if (mGuest) mGuest.classList.remove("is-hidden");
+      if (mUser) mUser.classList.add("is-hidden");
     }
+  }
+
+  function closeLandingDrawer() {
+    const drawer = document.getElementById("landingMobileDrawer");
+    const btn = document.getElementById("landingMenuBtn");
+    if (drawer) drawer.classList.add("is-hidden");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
+  const landingMenuBtn = document.getElementById("landingMenuBtn");
+  if (landingMenuBtn) {
+    landingMenuBtn.addEventListener("click", () => {
+      const drawer = document.getElementById("landingMobileDrawer");
+      const open = drawer.classList.toggle("is-hidden") === false;
+      landingMenuBtn.setAttribute("aria-expanded", String(open));
+    });
+  }
+
+  document.querySelectorAll("#landingMobileDrawer .mobile-drawer-link, #landingMobileDrawer button").forEach((el) => {
+    el.addEventListener("click", closeLandingDrawer);
+  });
+
+  const mobileLogoutBtn = document.getElementById("mobileLogoutBtn");
+  if (mobileLogoutBtn) {
+    mobileLogoutBtn.addEventListener("click", () => {
+      setSession(null);
+      closeLandingDrawer();
+      showToast("Signed out");
+    });
   }
 
   function showAuthError(id, msg) {

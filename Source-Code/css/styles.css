@@ -86,6 +86,7 @@ html, body {
   color: var(--text);
   font-size: 14px;
   line-height: 1.5;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -778,7 +779,65 @@ button {
   color: var(--primary);
 }
 
+.landing-menu-btn {
+  display: none;
+}
+
+.landing-mobile-drawer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 12px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-md);
+}
+
+.mobile-drawer-link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mobile-drawer-link:hover {
+  background: var(--surface-alt);
+  color: var(--primary);
+}
+
+.mobile-drawer-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 6px 0;
+}
+
+.mobile-drawer-auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mobile-drawer-auth button {
+  justify-content: center;
+  min-height: 42px;
+}
+
 @media (max-width: 960px) {
+  .landing-menu-btn {
+    display: inline-grid;
+  }
+  .auth-nav-guest,
+  .auth-nav-user {
+    display: none !important;
+  }
   .hero {
     grid-template-columns: 1fr;
     padding: 44px 0 40px;
@@ -2054,6 +2113,12 @@ table.data-table {
    Responsive Breakpoints
    ===================================================================== */
 
+@media (min-width: 1440px) {
+  .content {
+    max-width: 1440px;
+  }
+}
+
 @media (max-width: 1120px) {
   .initiative-grid,
   .volunteer-grid,
@@ -2075,7 +2140,9 @@ table.data-table {
     position: fixed;
     left: 0;
     top: 0;
+    width: min(276px, 84vw);
     transform: translateX(-100%);
+    box-shadow: var(--shadow-lg);
   }
   .sidebar.open {
     transform: translateX(0);
@@ -2089,12 +2156,31 @@ table.data-table {
   .topbar {
     padding: 12px 16px;
     flex-wrap: wrap;
+    gap: 10px;
+  }
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
   }
   .search-box {
-    width: 160px;
+    flex: 1;
+    width: auto;
+    min-width: 0;
   }
   .content {
-    padding: 16px 16px 32px;
+    padding: 16px 14px 36px;
+  }
+  .table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-controls {
+    margin-left: 0;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .filter-controls .select-input {
+    flex: 1;
+    min-width: 140px;
   }
   .initiative-grid,
   .volunteer-grid,
@@ -2103,6 +2189,13 @@ table.data-table {
   }
   .detail-hero {
     flex-direction: column;
+    padding: 18px;
+  }
+  .detail-ring-wrap {
+    align-self: center;
+  }
+  .detail-actions {
+    flex-wrap: wrap;
   }
   .priority-item {
     grid-template-columns: 1fr;
@@ -2110,5 +2203,95 @@ table.data-table {
   }
   .form-row {
     grid-template-columns: 1fr;
+  }
+  .modal-overlay {
+    padding: 12px;
+    align-items: flex-end;
+  }
+  .modal {
+    max-height: 90vh;
+    border-radius: 18px;
+  }
+  .toast-container {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+  }
+  .toast {
+    text-align: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .landing-nav-inner {
+    padding: 12px 16px;
+  }
+  .landing-main {
+    padding: 0 16px 48px;
+  }
+  .hero {
+    padding: 30px 0 32px;
+    gap: 28px;
+  }
+  .hero-desc {
+    font-size: 15px;
+  }
+  .hero-cta-row {
+    flex-direction: column;
+  }
+  .hero-cta-row .btn-lg {
+    width: 100%;
+    justify-content: center;
+  }
+  .preview-card {
+    padding: 18px;
+  }
+  .preview-ring-row {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .preview-mini-stats {
+    width: 100%;
+  }
+  .impact-grid {
+    grid-template-columns: 1fr 1fr;
+    padding: 18px 14px;
+    gap: 14px;
+  }
+  .impact-value {
+    font-size: 26px;
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .milestone-add-form {
+    flex-direction: column;
+  }
+  .milestone-add-form button {
+    justify-content: center;
+    min-height: 40px;
+  }
+  .landing-cta {
+    padding: 26px 20px;
+  }
+  .btn-cta-light {
+    width: 100%;
+    justify-content: center;
+  }
+  .landing-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .landing-footer-links {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
