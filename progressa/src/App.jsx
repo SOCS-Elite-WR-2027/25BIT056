@@ -84,6 +84,9 @@ export default function App() {
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('All')
   const [statusFilter, setStatusFilter] = useState('All')
+  const [districtFilter, setDistrictFilter] = useState('All')
+  const [cityFilter, setCityFilter] = useState('All')
+  const [communityFilter, setCommunityFilter] = useState('All')
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState(null)
@@ -113,6 +116,19 @@ export default function App() {
     [initiatives, selectedId]
   )
 
+  const districts = useMemo(
+    () => [...new Set(initiatives.map((i) => i.district).filter(Boolean))],
+    [initiatives]
+  )
+  const cities = useMemo(
+    () => [...new Set(initiatives.map((i) => i.city).filter(Boolean))],
+    [initiatives]
+  )
+  const communities = useMemo(
+    () => [...new Set(initiatives.map((i) => i.community).filter(Boolean))],
+    [initiatives]
+  )
+
   const filteredInitiatives = useMemo(() => {
     const q = search.trim().toLowerCase()
     return initiatives.filter((item) => {
@@ -124,9 +140,12 @@ export default function App() {
         (item.location || '').toLowerCase().includes(q)
       const matchCategory = categoryFilter === 'All' || item.category === categoryFilter
       const matchStatus = statusFilter === 'All' || item.status === statusFilter
-      return matchQuery && matchCategory && matchStatus
+      const matchDistrict = districtFilter === 'All' || item.district === districtFilter
+      const matchCity = cityFilter === 'All' || item.city === cityFilter
+      const matchCommunity = communityFilter === 'All' || item.community === communityFilter
+      return matchQuery && matchCategory && matchStatus && matchDistrict && matchCity && matchCommunity
     })
-  }, [initiatives, search, categoryFilter, statusFilter])
+  }, [initiatives, search, categoryFilter, statusFilter, districtFilter, cityFilter, communityFilter])
 
   async function handleSaveInitiative(form) {
     if (editingItem) {
@@ -450,37 +469,100 @@ export default function App() {
             />
           ) : activeTab === 'initiatives' ? (
             <div className="space-y-5">
-              <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search initiatives, leads, or locations..."
-                    className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-                  />
+              <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="relative flex-1">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search initiatives, leads, or locations..."
+                      className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <select
+                      value={categoryFilter}
+                      onChange={(e) => setCategoryFilter(e.target.value)}
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                    >
+                      <option value="All">All Categories</option>
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                    >
+                      <option value="All">All Statuses</option>
+                      {STATUSES.map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-                <div className="flex gap-2">
+
+                {/* District, City & Community Filters */}
+                <div className="grid grid-cols-1 gap-2 border-t border-slate-100 pt-3 sm:grid-cols-3">
                   <select
-                    value={categoryFilter}
-                    onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                    value={districtFilter}
+                    onChange={(e) => setDistrictFilter(e.target.value)}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none"
                   >
-                    <option value="All">All Categories</option>
-                    {CATEGORIES.map((c) => (
+                    <option value="All">All Districts</option>
+                    {districts.map((d) => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={cityFilter}
+                    onChange={(e) => setCityFilter(e.target.value)}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none"
+                  >
+                    <option value="All">All Cities</option>
+                    {cities.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
                   </select>
                   <select
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                    value={communityFilter}
+                    onChange={(e) => setCommunityFilter(e.target.value)}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none"
                   >
-                    <option value="All">All Statuses</option>
-                    {STATUSES.map((s) => (
-                      <option key={s} value={s}>{s}</option>
+                    <option value="All">All Communities</option>
+                    {communities.map((cm) => (
+                      <option key={cm} value={cm}>{cm}</option>
                     ))}
                   </select>
+                </div>
+              </div>
+
+              {/* Location-Wise Initiative Statistics */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                    Districts Covered
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-slate-900">{districts.length}</p>
+                  <p className="text-xs text-slate-500">
+                    {filteredInitiatives.length} matching initiative{filteredInitiatives.length === 1 ? '' : 's'}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                    Cities Covered
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-brand-700">{cities.length}</p>
+                  <p className="text-xs text-slate-500">Active municipalities</p>
+                </div>
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                    Communities Engaged
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-emerald-700">{communities.length}</p>
+                  <p className="text-xs text-slate-500">Local partner groups</p>
                 </div>
               </div>
 
