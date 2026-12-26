@@ -30,7 +30,8 @@
     milestones: { title: "Milestones Board", sub: "Cross-initiative tracker for upcoming, overdue, and finished work" },
     volunteers: { title: "Volunteers", sub: "Recognize community contributors and track hours logged" },
     reports: { title: "Reports & Export", sub: "Measure category outcomes and export initiative records" },
-    roles: { title: "Roles & Access", sub: "Admin, Coordinator, and Member permissions and account roles" }
+    roles: { title: "Roles & Access", sub: "Admin, Coordinator, and Member permissions and account roles" },
+    profile: { title: "My Profile", sub: "View and edit your personal details, ward, and interests" }
   };
 
   const VALID_ROLES = ["Admin", "Coordinator", "Member"];
@@ -1091,6 +1092,107 @@
     `;
   }
 
+  function renderProfile() {
+    const session = getSession();
+    if (!session) {
+      viewContainer.innerHTML = `
+        <section class="card empty-state">
+          <h3>Sign in to view your profile</h3>
+          <p style="margin-bottom:16px">Create an account or login to manage your name, phone number, neighborhood ward, and areas of interest.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button class="btn-secondary" data-open-modal="loginModal">Login</button>
+            <button class="btn-primary" data-open-modal="registerModal">Register Account</button>
+          </div>
+        </section>
+      `;
+      return;
+    }
+
+    const users = loadUsers();
+    const record = users.find((u) => u.email === session.email) || session;
+    const interests = Array.isArray(record.interests) ? record.interests : [];
+    const allCategories = ["Environment", "Education", "Health", "Infrastructure", "Civic Tech"];
+    const joined = record.createdAt ? formatDate(record.createdAt.slice(0, 10)) : "Active member";
+
+    viewContainer.innerHTML = `
+      <section class="profile-layout">
+        <aside class="profile-summary-card">
+          <div class="avatar profile-avatar-lg">${initials(record.name)}</div>
+          <div class="profile-summary-name">${esc(record.name)}</div>
+          <div class="profile-summary-email">${esc(record.email)}</div>
+          ${roleBadge(record.role)}
+          ${interests.length
+            ? `<div class="profile-interests-preview">${interests.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div>`
+            : `<span class="card-subtitle">No areas of interest selected</span>`}
+          <div class="profile-meta-list">
+            <div class="profile-meta-row"><span>Phone</span><strong>${esc(record.phone || "Not set")}</strong></div>
+            <div class="profile-meta-row"><span>Ward</span><strong>${esc(record.ward || "Not set")}</strong></div>
+            <div class="profile-meta-row"><span>Member Since</span><strong>${esc(joined)}</strong></div>
+          </div>
+        </aside>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Edit Profile Details</h2>
+              <p class="card-subtitle">Changes update your active session and are saved locally in this browser.</p>
+            </div>
+          </div>
+          <form id="profileForm" style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="profName">Full Name <span class="req">*</span></label>
+                <input type="text" id="profName" required minlength="2" value="${esc(record.name)}" />
+              </div>
+              <div class="form-group">
+                <label for="profEmail">Email Address</label>
+                <input type="email" id="profEmail" value="${esc(record.email)}" disabled />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="profPhone">Phone Number</label>
+                <input type="tel" id="profPhone" value="${esc(record.phone || "")}" placeholder="+91 98765 43210" />
+              </div>
+              <div class="form-group">
+                <label for="profWard">Neighborhood / Ward</label>
+                <input type="text" id="profWard" value="${esc(record.ward || "")}" placeholder="e.g., Riverside Ward 4" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="profBio">Bio / Community Focus</label>
+              <textarea id="profBio" rows="3" placeholder="Share a short note about how you contribute to the community...">${esc(record.bio || "")}</textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Areas of Interest</label>
+              <div class="interest-chips" id="profInterests">
+                ${allCategories
+                  .map(
+                    (cat) => `
+                  <label class="interest-chip">
+                    <input type="checkbox" value="${cat}" ${interests.includes(cat) ? "checked" : ""} />
+                    <span>${cat}</span>
+                  </label>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="auth-error is-hidden" id="profileError"></div>
+
+            <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:4px">
+              <button type="submit" class="btn-primary">Save Profile</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    `;
+  }
+
   function render() {
     updateSidebarStats();
     switch (ui.view) {
@@ -1101,6 +1203,7 @@
       case "volunteers": renderVolunteers(); break;
       case "reports": renderReports(); break;
       case "roles": renderRoles(); break;
+      case "profile": renderProfile(); break;
       default: renderDashboard();
     }
   }
@@ -1805,7 +1908,38 @@
 
   // Delegated submit handler inside viewContainer
   viewContainer.addEventListener("submit", (e) => {
-    if (e.target.id === "addMilestoneForm") {
+    if (e.target.id === "profileForm") {
+      e.preventDefault();
+      const session = getSession();
+      if (!session) return;
+      const name = document.getElementById("profName").value.trim();
+      const phone = document.getElementById("profPhone").value.trim();
+      const ward = document.getElementById("profWard").value.trim();
+      const bio = document.getElementById("profBio").value.trim();
+      const interests = Array.from(
+        document.querySelectorAll("#profInterests input[type='checkbox']:checked")
+      ).map((cb) => cb.value);
+
+      if (name.length < 2) {
+        return showAuthError("profileError", "Full name must be at least 2 characters.");
+      }
+      if (phone && phone.replace(/\D/g, "").length < 7) {
+        return showAuthError("profileError", "Please enter a valid phone number or leave it blank.");
+      }
+
+      const users = loadUsers();
+      const idx = users.findIndex((u) => u.email === session.email);
+      if (idx !== -1) {
+        users[idx] = { ...users[idx], name, phone, ward, bio, interests };
+        saveUsers(users);
+      }
+      const updatedSession = { ...session, name, phone, ward, bio, interests };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(updatedSession));
+      updateAuthUI();
+      showAuthError("profileError", "");
+      showToast("Profile updated successfully!");
+      render();
+    } else if (e.target.id === "addMilestoneForm") {
       e.preventDefault();
       const title = document.getElementById("newMilestoneTitle").value.trim();
       const due = document.getElementById("newMilestoneDue").value;
@@ -1823,6 +1957,15 @@
       render();
     }
   });
+
+  // Sidebar user card opens Profile view
+  const sidebarUserCard = document.getElementById("sidebarUserCard");
+  if (sidebarUserCard) {
+    sidebarUserCard.addEventListener("click", (e) => {
+      if (e.target.closest("#sidebarLogoutBtn")) return;
+      navigate("profile");
+    });
+  }
 
   // Initialize on the Homepage
   applyTheme(Store.getTheme());

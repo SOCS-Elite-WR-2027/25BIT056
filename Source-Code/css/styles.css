@@ -1264,8 +1264,83 @@ button {
   color: var(--text-muted);
 }
 
+/* Profile View */
+.profile-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.profile-summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-avatar-lg {
+  width: 76px;
+  height: 76px;
+  font-size: 26px;
+  border: 3px solid var(--primary-soft);
+}
+
+.profile-summary-name {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.profile-summary-email {
+  font-size: 13px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.profile-meta-list {
+  width: 100%;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.profile-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profile-meta-row span {
+  color: var(--text-muted);
+}
+
+.profile-meta-row strong {
+  text-align: right;
+  font-weight: 600;
+}
+
+.profile-interests-preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
 @media (max-width: 960px) {
-  .role-cards-grid {
+  .role-cards-grid,
+  .profile-layout {
     grid-template-columns: 1fr;
   }
 }

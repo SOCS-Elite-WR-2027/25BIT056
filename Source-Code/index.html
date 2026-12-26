@@ -29,7 +29,7 @@
 
         <nav class="landing-links" aria-label="Homepage links">
           <a href="#home" class="active-link">Home</a>
-          <a href="#about">About</a>
+          <a href="#about">About Us</a>
           <a href="#features">Features</a>
           <button type="button" class="nav-link-btn" data-enter-app="dashboard">Dashboard</button>
         </nav>
@@ -41,7 +41,7 @@
           </button>
           <div class="auth-nav-guest" id="authNavGuest">
             <button class="btn-ghost btn-sm" id="openLoginBtn" data-open-modal="loginModal">Login</button>
-            <button class="btn-primary btn-sm" id="openRegisterBtn" data-open-modal="registerModal">Register</button>
+            <button class="btn-primary btn-sm" id="openRegisterBtn" data-open-modal="registerModal">Sign Up</button>
           </div>
           <div class="auth-nav-user is-hidden" id="authNavUser">
             <span class="auth-user-pill" id="authUserName">Member</span>
@@ -57,13 +57,13 @@
       <!-- Mobile Navigation Drawer for Homepage -->
       <div class="landing-mobile-drawer is-hidden" id="landingMobileDrawer" aria-label="Mobile homepage navigation">
         <a href="#home" class="mobile-drawer-link">Home</a>
-        <a href="#about" class="mobile-drawer-link">About</a>
+        <a href="#about" class="mobile-drawer-link">About Us</a>
         <a href="#features" class="mobile-drawer-link">Features</a>
         <button type="button" class="mobile-drawer-link" data-enter-app="dashboard">Dashboard</button>
         <div class="mobile-drawer-divider"></div>
         <div class="mobile-drawer-auth" id="mobileAuthGuest">
           <button type="button" class="btn-secondary" data-open-modal="loginModal">Login</button>
-          <button type="button" class="btn-primary" data-open-modal="registerModal">Register</button>
+          <button type="button" class="btn-primary" data-open-modal="registerModal">Sign Up</button>
         </div>
         <div class="mobile-drawer-auth is-hidden" id="mobileAuthUser">
           <button type="button" class="btn-primary" data-enter-app="dashboard">Open Dashboard</button>
@@ -117,11 +117,11 @@
         </div>
       </section>
 
-      <!-- About Section -->
+      <!-- About Us Section -->
       <section class="landing-section" id="about">
         <div class="about-grid">
           <div class="about-copy">
-            <span class="section-tag">About Progressa</span>
+            <span class="section-tag">About Us</span>
             <h2>Built to make neighborhood action transparent and unstoppable</h2>
             <p>
               Progressa is a lightweight, community-first initiative tracking platform created for local organizers,
@@ -268,9 +268,10 @@
         <span><strong>Progressa</strong> — Community Initiative Tracking</span>
         <div class="landing-footer-links">
           <a href="#home" class="footer-link" style="text-decoration:none">Home</a>
-          <a href="#about" class="footer-link" style="text-decoration:none">About</a>
+          <a href="#about" class="footer-link" style="text-decoration:none">About Us</a>
+          <a href="#features" class="footer-link" style="text-decoration:none">Features</a>
           <button class="footer-link" data-open-modal="loginModal">Login</button>
-          <button class="footer-link" data-open-modal="registerModal">Register</button>
+          <button class="footer-link" data-open-modal="registerModal">Sign Up</button>
           <button class="footer-link" data-enter-app="dashboard">Dashboard</button>
         </div>
       </div>
@@ -329,10 +330,14 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>Roles &amp; Access</span>
         </button>
+        <button class="nav-item" data-view="profile">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Profile</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="sidebar-user is-hidden" id="sidebarUserCard">
+        <div class="sidebar-user is-hidden" id="sidebarUserCard" data-view-trigger="profile" title="View &amp; edit profile" style="cursor:pointer;">
           <div class="avatar sidebar-user-avatar" id="sidebarUserAvatar">M</div>
           <div class="sidebar-user-meta">
             <div class="sidebar-user-name" id="sidebarUserName">Member</div>
@@ -539,7 +544,7 @@
         </p>
         <p class="auth-switch">
           Don’t have an account?
-          <button type="button" class="auth-switch-link" data-switch-modal="loginModal|registerModal">Register</button>
+          <button type="button" class="auth-switch-link" data-switch-modal="loginModal|registerModal">Sign Up</button>
         </p>
       </form>
     </div>
@@ -550,7 +555,7 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
       <div class="modal-header">
         <div>
-          <h2 id="registerModalTitle">User Registration</h2>
+          <h2 id="registerModalTitle">Sign Up</h2>
           <p class="card-subtitle" style="margin-top:2px;">Join Progressa to launch initiatives, volunteer, and track community impact.</p>
         </div>
         <button class="icon-btn" data-close-modal="registerModal" aria-label="Close modal">
