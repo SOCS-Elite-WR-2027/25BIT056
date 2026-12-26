@@ -80,3 +80,19 @@ create policy "Allow public delete milestones" on public.milestones for delete u
 create policy "Allow public read updates" on public.activity_updates for select using (true);
 create policy "Allow public insert updates" on public.activity_updates for insert with check (true);
 create policy "Allow public delete updates" on public.activity_updates for delete using (true);
+
+-- 4. User Profiles & Roles (admin, coordinator, member)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text not null default '',
+  community_name text default '',
+  location text default '',
+  role text not null default 'member' check (role in ('admin', 'coordinator', 'member')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+create policy "Users can view profiles" on public.profiles for select using (true);
+create policy "Users can update own profile" on public.profiles for update using (auth.uid() = id);
+create policy "Users can insert own profile" on public.profiles for insert with check (auth.uid() = id);

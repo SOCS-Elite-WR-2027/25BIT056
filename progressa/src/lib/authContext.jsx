@@ -1,11 +1,20 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase, isSupabaseConfigured } from './supabase'
+import { ROLES } from './roles'
 
 const AuthContext = createContext(null)
 const DEMO_USER_KEY = 'progressa_demo_user_v1'
+const DEMO_ROLE_KEY = 'progressa_demo_role_v1'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  const [role, setRole] = useState(() => {
+    try {
+      return localStorage.getItem(DEMO_ROLE_KEY) || ROLES.ADMIN
+    } catch {
+      return ROLES.ADMIN
+    }
+  })
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -64,8 +73,19 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
+  const switchDemoRole = (nextRole) => {
+    setRole(nextRole)
+    try {
+      localStorage.setItem(DEMO_ROLE_KEY, nextRole)
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signOut, isSupabaseConfigured }}>
+    <AuthContext.Provider
+      value={{ user, role, switchDemoRole, loading, signIn, signOut, isSupabaseConfigured }}
+    >
       {children}
     </AuthContext.Provider>
   )
