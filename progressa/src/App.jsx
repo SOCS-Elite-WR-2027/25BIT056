@@ -7,6 +7,7 @@ import InitiativeCard from './components/InitiativeCard'
 import InitiativesTable from './components/InitiativesTable'
 import InitiativeDetailPage from './components/InitiativeDetailPage'
 import TaskManagementPage from './components/TaskManagementPage'
+import DiscussionPage from './components/DiscussionPage'
 import InitiativeModal from './components/InitiativeModal'
 import DetailDrawer from './components/DetailDrawer'
 import HomePage from './components/HomePage'
@@ -55,13 +56,15 @@ export default function App() {
             ? 'initiatives'
             : path === '/tasks'
               ? 'tasks'
-              : path === '/activity'
-                ? 'activity'
-                : path === '/profile'
-                  ? 'profile'
-                  : path === '/setup'
-                    ? 'setup'
-                    : 'dashboard'
+              : path === '/discussions'
+                ? 'discussions'
+                : path === '/activity'
+                  ? 'activity'
+                  : path === '/profile'
+                    ? 'profile'
+                    : path === '/setup'
+                      ? 'setup'
+                      : 'dashboard'
 
   const setActiveTab = (tab) => {
     const map = {
@@ -70,6 +73,7 @@ export default function App() {
       member: '/member',
       initiatives: '/initiatives',
       tasks: '/tasks',
+      discussions: '/discussions',
       activity: '/activity',
       profile: '/profile',
       setup: '/setup',
@@ -309,6 +313,7 @@ export default function App() {
                 {activeTab === 'initiatives' && 'Initiatives Directory'}
                 {activeTab === 'initiative_detail' && 'Initiative Details'}
                 {activeTab === 'tasks' && 'Task Management'}
+                {activeTab === 'discussions' && 'Community Discussions'}
                 {activeTab === 'activity' && 'Activity Feed'}
                 {activeTab === 'profile' && 'My Profile'}
                 {activeTab === 'setup' && 'Supabase & PostgreSQL Setup'}
@@ -589,6 +594,8 @@ export default function App() {
             </div>
           ) : activeTab === 'tasks' ? (
             <TaskManagementPage initiatives={initiatives} />
+          ) : activeTab === 'discussions' ? (
+            <DiscussionPage initiatives={initiatives} />
           ) : activeTab === 'activity' ? (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <form
