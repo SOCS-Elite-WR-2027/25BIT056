@@ -8,9 +8,11 @@ import DetailDrawer from './components/DetailDrawer'
 import HomePage from './components/HomePage'
 import AboutPage from './components/AboutPage'
 import RegisterPage from './components/RegisterPage'
+import ProfilePage from './components/ProfilePage'
 import AuthModal from './components/AuthModal'
 import Navbar from './components/Navbar'
 import { useRouter } from './lib/router'
+import { useAuth } from './lib/authContext'
 import { isSupabaseConfigured } from './lib/supabase'
 import { CATEGORIES, STATUSES } from './lib/seedData'
 import {
@@ -26,6 +28,7 @@ import {
 
 export default function App() {
   const { path, navigate } = useRouter()
+  const { signOut } = useAuth()
   const [authModal, setAuthModal] = useState({ open: false, mode: 'login' })
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -34,15 +37,18 @@ export default function App() {
       ? 'initiatives'
       : path === '/activity'
         ? 'activity'
-        : path === '/setup'
-          ? 'setup'
-          : 'dashboard'
+        : path === '/profile'
+          ? 'profile'
+          : path === '/setup'
+            ? 'setup'
+            : 'dashboard'
 
   const setActiveTab = (tab) => {
     const map = {
       dashboard: '/dashboard',
       initiatives: '/initiatives',
       activity: '/activity',
+      profile: '/profile',
       setup: '/setup',
     }
     navigate(map[tab] || '/dashboard')
@@ -258,6 +264,7 @@ export default function App() {
                 {activeTab === 'dashboard' && 'Community Overview'}
                 {activeTab === 'initiatives' && 'Initiatives Directory'}
                 {activeTab === 'activity' && 'Activity Feed'}
+                {activeTab === 'profile' && 'My Profile'}
                 {activeTab === 'setup' && 'Supabase & PostgreSQL Setup'}
               </h2>
             </div>
@@ -494,6 +501,13 @@ export default function App() {
                 ))}
               </div>
             </div>
+          ) : activeTab === 'profile' ? (
+            <ProfilePage
+              onSignOut={async () => {
+                await signOut()
+                navigate('/')
+              }}
+            />
           ) : (
             <div className="max-w-3xl space-y-5">
               <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">

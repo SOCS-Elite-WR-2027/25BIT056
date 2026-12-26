@@ -3,6 +3,7 @@ import {
   FolderKanban,
   Activity,
   Database,
+  UserCircle,
   Plus,
   X,
   Leaf,
@@ -12,6 +13,7 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
   { id: 'initiatives', label: 'Initiatives', icon: FolderKanban },
   { id: 'activity', label: 'Activity Feed', icon: Activity },
+  { id: 'profile', label: 'Profile', icon: UserCircle },
   { id: 'setup', label: 'Supabase Setup', icon: Database },
 ]
 
