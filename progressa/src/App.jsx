@@ -8,6 +8,7 @@ import InitiativesTable from './components/InitiativesTable'
 import InitiativeDetailPage from './components/InitiativeDetailPage'
 import TaskManagementPage from './components/TaskManagementPage'
 import DiscussionPage from './components/DiscussionPage'
+import ReportsPage from './components/ReportsPage'
 import InitiativeModal from './components/InitiativeModal'
 import DetailDrawer from './components/DetailDrawer'
 import HomePage from './components/HomePage'
@@ -59,13 +60,15 @@ export default function App() {
               ? 'tasks'
               : path === '/discussions'
                 ? 'discussions'
-                : path === '/activity'
-                  ? 'activity'
-                  : path === '/profile'
-                    ? 'profile'
-                    : path === '/setup'
-                      ? 'setup'
-                      : 'dashboard'
+                : path === '/reports'
+                  ? 'reports'
+                  : path === '/activity'
+                    ? 'activity'
+                    : path === '/profile'
+                      ? 'profile'
+                      : path === '/setup'
+                        ? 'setup'
+                        : 'dashboard'
 
   const setActiveTab = (tab) => {
     const map = {
@@ -75,6 +78,7 @@ export default function App() {
       initiatives: '/initiatives',
       tasks: '/tasks',
       discussions: '/discussions',
+      reports: '/reports',
       activity: '/activity',
       profile: '/profile',
       setup: '/setup',
@@ -315,6 +319,7 @@ export default function App() {
                 {activeTab === 'initiative_detail' && 'Initiative Details'}
                 {activeTab === 'tasks' && 'Task Management'}
                 {activeTab === 'discussions' && 'Community Discussions'}
+                {activeTab === 'reports' && 'Reports & CSV Export'}
                 {activeTab === 'activity' && 'Activity Feed'}
                 {activeTab === 'profile' && 'My Profile'}
                 {activeTab === 'setup' && 'Supabase & PostgreSQL Setup'}
@@ -602,6 +607,11 @@ export default function App() {
             <TaskManagementPage initiatives={initiatives} />
           ) : activeTab === 'discussions' ? (
             <DiscussionPage initiatives={initiatives} />
+          ) : activeTab === 'reports' ? (
+            <ReportsPage
+              initiatives={initiatives}
+              onSelectInitiative={(id) => navigate(`/initiatives/${id}`)}
+            />
           ) : activeTab === 'activity' ? (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <form
