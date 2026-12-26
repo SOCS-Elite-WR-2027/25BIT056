@@ -8,7 +8,7 @@ create table if not exists public.initiatives (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   description text default '',
-  category text not null check (category in ('Environment', 'Education', 'Health', 'Infrastructure', 'Social')),
+  category text not null check (category in ('Education', 'Environment', 'Health', 'Community Development', 'Social Welfare')),
   status text not null default 'Planned' check (status in ('Planned', 'Active', 'Completed', 'On Hold')),
   priority text not null default 'Medium' check (priority in ('Low', 'Medium', 'High')),
   lead_name text not null,

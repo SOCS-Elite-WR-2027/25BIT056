@@ -64,7 +64,7 @@ export const SEED_INITIATIVES = [
     id: 'init-4',
     title: 'Solar Streetlight Upgrade',
     description: 'Replacing aging halogen fixtures with energy-efficient LED solar streetlights along pedestrian walkways.',
-    category: 'Infrastructure',
+    category: 'Community Development',
     status: 'Completed',
     priority: 'High',
     lead_name: 'Carlos Mendez',
@@ -83,7 +83,7 @@ export const SEED_INITIATIVES = [
     id: 'init-5',
     title: 'Neighborhood Food Pantry Expansion',
     description: 'Adding refrigerated storage and extending weekend pickup hours to support 200+ additional local families.',
-    category: 'Social',
+    category: 'Social Welfare',
     status: 'On Hold',
     priority: 'Medium',
     lead_name: 'Hannah Okafor',
@@ -127,6 +127,12 @@ export const SEED_UPDATES = [
   },
 ]
 
-export const CATEGORIES = ['Environment', 'Education', 'Health', 'Infrastructure', 'Social']
+export const CATEGORIES = [
+  'Education',
+  'Environment',
+  'Health',
+  'Community Development',
+  'Social Welfare',
+]
 export const STATUSES = ['Planned', 'Active', 'Completed', 'On Hold']
 export const PRIORITIES = ['Low', 'Medium', 'High']
