@@ -9,6 +9,7 @@ import HomePage from './components/HomePage'
 import AboutPage from './components/AboutPage'
 import RegisterPage from './components/RegisterPage'
 import ProfilePage from './components/ProfilePage'
+import AdminDashboard from './components/AdminDashboard'
 import AuthModal from './components/AuthModal'
 import Navbar from './components/Navbar'
 import { useRouter } from './lib/router'
@@ -33,19 +34,22 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const activeTab =
-    path === '/initiatives'
-      ? 'initiatives'
-      : path === '/activity'
-        ? 'activity'
-        : path === '/profile'
-          ? 'profile'
-          : path === '/setup'
-            ? 'setup'
-            : 'dashboard'
+    path === '/admin'
+      ? 'admin'
+      : path === '/initiatives'
+        ? 'initiatives'
+        : path === '/activity'
+          ? 'activity'
+          : path === '/profile'
+            ? 'profile'
+            : path === '/setup'
+              ? 'setup'
+              : 'dashboard'
 
   const setActiveTab = (tab) => {
     const map = {
       dashboard: '/dashboard',
+      admin: '/admin',
       initiatives: '/initiatives',
       activity: '/activity',
       profile: '/profile',
@@ -262,6 +266,7 @@ export default function App() {
             <div>
               <h2 className="text-lg font-bold tracking-tight text-slate-900">
                 {activeTab === 'dashboard' && 'Community Overview'}
+                {activeTab === 'admin' && 'Admin Dashboard'}
                 {activeTab === 'initiatives' && 'Initiatives Directory'}
                 {activeTab === 'activity' && 'Activity Feed'}
                 {activeTab === 'profile' && 'My Profile'}
@@ -366,6 +371,11 @@ export default function App() {
                 </div>
               </div>
             </div>
+          ) : activeTab === 'admin' ? (
+            <AdminDashboard
+              initiatives={initiatives}
+              onSelectInitiative={(id) => setSelectedId(id)}
+            />
           ) : activeTab === 'initiatives' ? (
             <div className="space-y-5">
               <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center">

@@ -4,6 +4,7 @@ import {
   Activity,
   Database,
   UserCircle,
+  ShieldCheck,
   Plus,
   X,
   Leaf,
@@ -11,6 +12,7 @@ import {
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+  { id: 'admin', label: 'Admin Dashboard', icon: ShieldCheck },
   { id: 'initiatives', label: 'Initiatives', icon: FolderKanban },
   { id: 'activity', label: 'Activity Feed', icon: Activity },
   { id: 'profile', label: 'Profile', icon: UserCircle },
