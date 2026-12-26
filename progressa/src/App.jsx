@@ -6,6 +6,7 @@ import AnalyticsCharts from './components/AnalyticsCharts'
 import InitiativeCard from './components/InitiativeCard'
 import InitiativesTable from './components/InitiativesTable'
 import InitiativeDetailPage from './components/InitiativeDetailPage'
+import TaskManagementPage from './components/TaskManagementPage'
 import InitiativeModal from './components/InitiativeModal'
 import DetailDrawer from './components/DetailDrawer'
 import HomePage from './components/HomePage'
@@ -52,13 +53,15 @@ export default function App() {
           ? 'member'
           : path === '/initiatives'
             ? 'initiatives'
-            : path === '/activity'
-              ? 'activity'
-              : path === '/profile'
-                ? 'profile'
-                : path === '/setup'
-                  ? 'setup'
-                  : 'dashboard'
+            : path === '/tasks'
+              ? 'tasks'
+              : path === '/activity'
+                ? 'activity'
+                : path === '/profile'
+                  ? 'profile'
+                  : path === '/setup'
+                    ? 'setup'
+                    : 'dashboard'
 
   const setActiveTab = (tab) => {
     const map = {
@@ -66,6 +69,7 @@ export default function App() {
       admin: '/admin',
       member: '/member',
       initiatives: '/initiatives',
+      tasks: '/tasks',
       activity: '/activity',
       profile: '/profile',
       setup: '/setup',
@@ -285,6 +289,7 @@ export default function App() {
                 {activeTab === 'member' && 'Member Dashboard'}
                 {activeTab === 'initiatives' && 'Initiatives Directory'}
                 {activeTab === 'initiative_detail' && 'Initiative Details'}
+                {activeTab === 'tasks' && 'Task Management'}
                 {activeTab === 'activity' && 'Activity Feed'}
                 {activeTab === 'profile' && 'My Profile'}
                 {activeTab === 'setup' && 'Supabase & PostgreSQL Setup'}
@@ -500,6 +505,8 @@ export default function App() {
                 />
               )}
             </div>
+          ) : activeTab === 'tasks' ? (
+            <TaskManagementPage initiatives={initiatives} />
           ) : activeTab === 'activity' ? (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <form
