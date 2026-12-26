@@ -7,6 +7,7 @@ import InitiativeModal from './components/InitiativeModal'
 import DetailDrawer from './components/DetailDrawer'
 import HomePage from './components/HomePage'
 import AboutPage from './components/AboutPage'
+import RegisterPage from './components/RegisterPage'
 import AuthModal from './components/AuthModal'
 import Navbar from './components/Navbar'
 import { useRouter } from './lib/router'
@@ -153,17 +154,46 @@ export default function App() {
     return { cat, count: items.length, avg }
   })
 
+  const handleOpenAuth = (mode) => {
+    if (mode === 'signup') {
+      navigate('/register')
+    } else {
+      setAuthModal({ open: true, mode: 'login' })
+    }
+  }
+
+  if (path === '/register') {
+    return (
+      <>
+        <RegisterPage
+          onNavigate={navigate}
+          onOpenLogin={() => {
+            navigate('/')
+            setAuthModal({ open: true, mode: 'login' })
+          }}
+          onSuccess={() => navigate('/dashboard')}
+        />
+        <AuthModal
+          open={authModal.open}
+          initialMode={authModal.mode}
+          onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
+          onSuccess={() => navigate('/dashboard')}
+        />
+      </>
+    )
+  }
+
   if (path === '/about') {
     return (
       <>
         <Navbar
           currentPath={path}
           navigate={navigate}
-          onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
+          onOpenAuth={handleOpenAuth}
         />
         <AboutPage
           onBackHome={() => navigate('/')}
-          onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
+          onOpenAuth={handleOpenAuth}
           onEnterDashboard={() => navigate('/dashboard')}
         />
         <AuthModal
@@ -182,10 +212,10 @@ export default function App() {
         <Navbar
           currentPath={path}
           navigate={navigate}
-          onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
+          onOpenAuth={handleOpenAuth}
         />
         <HomePage
-          onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
+          onOpenAuth={handleOpenAuth}
           onEnterDashboard={() => navigate('/dashboard')}
           onOpenAbout={() => navigate('/about')}
         />
