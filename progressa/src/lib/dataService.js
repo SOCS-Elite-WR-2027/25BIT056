@@ -201,7 +201,7 @@ export async function fetchUpdates() {
   }
 
   const { data, error } = await supabase
-    .from('activity_updates')
+    .from('progress_updates')
     .select('*, initiatives(title)')
     .order('created_at', { ascending: false })
     .limit(30)
@@ -230,10 +230,13 @@ export async function createUpdate(payload) {
   }
 
   const { data, error } = await supabase
-    .from('activity_updates')
+    .from('progress_updates')
     .insert({
       initiative_id: payload.initiative_id || null,
       author_name: payload.author_name,
+      percentage: payload.percentage ?? null,
+      status_indicator: payload.status_indicator ?? null,
+      update_date: payload.update_date ?? new Date().toISOString().slice(0, 10),
       message: payload.message,
     })
     .select('*, initiatives(title)')
@@ -244,4 +247,46 @@ export async function createUpdate(payload) {
     ...data,
     initiative_title: data.initiatives?.title || 'General',
   }
+}
+
+// Tasks module (Supabase + localStorage fallback)
+export async function fetchTasks() {
+  if (!isSupabaseConfigured) return loadLocal('progressa_tasks_v1', [])
+  const { data, error } = await supabase
+    .from('tasks')
+    .select('*, initiatives(title)')
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data || []
+}
+
+// Comments / Discussions module (Supabase + localStorage fallback)
+export async function fetchComments() {
+  if (!isSupabaseConfigured) return loadLocal('progressa_discussions_v1', [])
+  const { data, error } = await supabase
+    .from('comments')
+    .select('*, initiatives(title)')
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data || []
+}
+
+// Notifications module (Supabase + localStorage fallback)
+export async function fetchNotifications(userId) {
+  if (!isSupabaseConfigured) return []
+  let query = supabase
+    .from('notifications')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(50)
+  if (userId) query = query.or(`user_id.eq.${userId},user_id.is.null`)
+  const { data, error } = await query
+  if (error) throw error
+  return data || []
+}
+
+export async function markNotificationRead(id) {
+  if (!isSupabaseConfigured) return
+  const { error } = await supabase.from('notifications').update({ is_read: true }).eq('id', id)
+  if (error) throw error
 }
