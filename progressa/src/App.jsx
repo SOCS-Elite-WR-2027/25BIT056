@@ -8,6 +8,8 @@ import DetailDrawer from './components/DetailDrawer'
 import HomePage from './components/HomePage'
 import AboutPage from './components/AboutPage'
 import AuthModal from './components/AuthModal'
+import Navbar from './components/Navbar'
+import { useRouter } from './lib/router'
 import { isSupabaseConfigured } from './lib/supabase'
 import { CATEGORIES, STATUSES } from './lib/seedData'
 import {
@@ -22,10 +24,28 @@ import {
 } from './lib/dataService'
 
 export default function App() {
-  const [view, setView] = useState('home')
+  const { path, navigate } = useRouter()
   const [authModal, setAuthModal] = useState({ open: false, mode: 'login' })
-  const [activeTab, setActiveTab] = useState('dashboard')
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  const activeTab =
+    path === '/initiatives'
+      ? 'initiatives'
+      : path === '/activity'
+        ? 'activity'
+        : path === '/setup'
+          ? 'setup'
+          : 'dashboard'
+
+  const setActiveTab = (tab) => {
+    const map = {
+      dashboard: '/dashboard',
+      initiatives: '/initiatives',
+      activity: '/activity',
+      setup: '/setup',
+    }
+    navigate(map[tab] || '/dashboard')
+  }
   const [initiatives, setInitiatives] = useState([])
   const [updates, setUpdates] = useState([])
   const [loading, setLoading] = useState(true)
@@ -133,37 +153,47 @@ export default function App() {
     return { cat, count: items.length, avg }
   })
 
-  if (view === 'about') {
+  if (path === '/about') {
     return (
       <>
-        <AboutPage
-          onBackHome={() => setView('home')}
+        <Navbar
+          currentPath={path}
+          navigate={navigate}
           onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
-          onEnterDashboard={() => setView('app')}
+        />
+        <AboutPage
+          onBackHome={() => navigate('/')}
+          onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
+          onEnterDashboard={() => navigate('/dashboard')}
         />
         <AuthModal
           open={authModal.open}
           initialMode={authModal.mode}
           onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
-          onSuccess={() => setView('app')}
+          onSuccess={() => navigate('/dashboard')}
         />
       </>
     )
   }
 
-  if (view === 'home') {
+  if (path === '/' || path === '') {
     return (
       <>
+        <Navbar
+          currentPath={path}
+          navigate={navigate}
+          onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
+        />
         <HomePage
           onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
-          onEnterDashboard={() => setView('app')}
-          onOpenAbout={() => setView('about')}
+          onEnterDashboard={() => navigate('/dashboard')}
+          onOpenAbout={() => navigate('/about')}
         />
         <AuthModal
           open={authModal.open}
           initialMode={authModal.mode}
           onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
-          onSuccess={() => setView('app')}
+          onSuccess={() => navigate('/dashboard')}
         />
       </>
     )
@@ -205,7 +235,7 @@ export default function App() {
 
           <div className="flex items-center gap-2.5">
             <button
-              onClick={() => setView('home')}
+              onClick={() => navigate('/')}
               className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
             >
               Home
