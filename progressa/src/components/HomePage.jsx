@@ -88,7 +88,7 @@ export default function HomePage({ onOpenAuth, onEnterDashboard, onOpenAbout }) 
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <a href="#top" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white shadow-sm">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-emerald-500 text-white shadow-sm">
               <Leaf className="h-5 w-5" />
             </div>
             <span className="text-xl font-bold tracking-tight text-slate-900">Progressa</span>

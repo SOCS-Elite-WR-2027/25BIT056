@@ -98,7 +98,7 @@ export default function AboutPage({ onBackHome, onOpenAuth, onEnterDashboard }) 
               className="flex items-center gap-2.5 text-left"
               aria-label="Go to homepage"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white shadow-sm">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-emerald-500 text-white shadow-sm">
                 <Leaf className="h-5 w-5" />
               </div>
               <span className="text-xl font-bold tracking-tight text-slate-900">Progressa</span>

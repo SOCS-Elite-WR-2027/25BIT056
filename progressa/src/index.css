@@ -3,7 +3,16 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
   body {
-    @apply bg-slate-50 text-slate-900;
+    @apply bg-white text-slate-900 antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply tracking-tight;
   }
 }

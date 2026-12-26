@@ -27,7 +27,7 @@ export default function Sidebar({
     <div className="flex h-full flex-col bg-slate-900 text-slate-100">
       <div className="flex items-center justify-between px-5 py-5 border-b border-slate-800">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-emerald-500 text-white shadow-sm">
             <Leaf className="h-5 w-5" />
           </div>
           <div>
