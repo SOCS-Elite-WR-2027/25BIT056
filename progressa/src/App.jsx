@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar'
 import StatCards from './components/StatCards'
 import AnalyticsCharts from './components/AnalyticsCharts'
 import InitiativeCard from './components/InitiativeCard'
+import InitiativesTable from './components/InitiativesTable'
 import InitiativeModal from './components/InitiativeModal'
 import DetailDrawer from './components/DetailDrawer'
 import HomePage from './components/HomePage'
@@ -444,15 +445,10 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {filteredInitiatives.map((item) => (
-                    <InitiativeCard
-                      key={item.id}
-                      initiative={item}
-                      onSelect={(i) => setSelectedId(i.id)}
-                    />
-                  ))}
-                </div>
+                <InitiativesTable
+                  initiatives={filteredInitiatives}
+                  onSelect={(i) => setSelectedId(i.id)}
+                />
               )}
             </div>
           ) : activeTab === 'activity' ? (
