@@ -423,6 +423,25 @@ export default function App() {
                 const created = await createUpdate(payload)
                 setUpdates((prev) => [created, ...prev])
               }}
+              onUpdateProgress={async ({
+                initiativeId,
+                initiativeTitle,
+                progress,
+                status,
+                updateDate,
+                description,
+                authorName,
+              }) => {
+                const updated = await updateInitiative(initiativeId, { progress, status })
+                setInitiatives((prev) => prev.map((i) => (i.id === updated.id ? updated : i)))
+                const created = await createUpdate({
+                  initiative_id: initiativeId,
+                  initiative_title: initiativeTitle,
+                  author_name: authorName,
+                  message: `[${progress}% • ${status} • ${updateDate}] ${description}`,
+                })
+                setUpdates((prev) => [created, ...prev])
+              }}
             />
           ) : activeTab === 'initiatives' ? (
             <div className="space-y-5">

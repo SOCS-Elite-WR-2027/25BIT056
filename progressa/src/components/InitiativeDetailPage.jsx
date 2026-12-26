@@ -13,10 +13,12 @@ import {
   Target,
   Send,
   History,
+  TrendingUp,
 } from 'lucide-react'
 
 import { useAuth } from '../lib/authContext'
 import { hasPermission } from '../lib/roles'
+import ProgressUpdateModal from './ProgressUpdateModal'
 
 const STATUS_STYLES = {
   Active: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
@@ -34,11 +36,13 @@ export default function InitiativeDetailPage({
   onToggleMilestone,
   onAddMilestone,
   onPostUpdate,
+  onUpdateProgress,
 }) {
-  const { role } = useAuth()
+  const { user, role } = useAuth()
   const canEdit = hasPermission(role, 'edit_initiative')
   const canDelete = hasPermission(role, 'delete_initiative')
 
+  const [progressModalOpen, setProgressModalOpen] = useState(false)
   const [taskTitle, setTaskTitle] = useState('')
   const [taskDue, setTaskDue] = useState('')
   const [updateMsg, setUpdateMsg] = useState('')
@@ -116,6 +120,15 @@ export default function InitiativeDetailPage({
         </button>
 
         <div className="flex items-center gap-2">
+          {canEdit && (
+            <button
+              onClick={() => setProgressModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            >
+              <TrendingUp className="h-4 w-4" />
+              Update Progress
+            </button>
+          )}
           {canEdit && (
             <button
               onClick={() => onEdit(initiative)}
@@ -390,6 +403,22 @@ export default function InitiativeDetailPage({
           </div>
         </div>
       </div>
+
+      <ProgressUpdateModal
+        open={progressModalOpen}
+        initiative={initiative}
+        onClose={() => setProgressModalOpen(false)}
+        onSubmit={async (payload) => {
+          await onUpdateProgress?.({
+            ...payload,
+            authorName:
+              user?.user_metadata?.full_name ||
+              user?.email?.split('@')[0] ||
+              initiative.lead_name ||
+              'Coordinator',
+          })
+        }}
+      />
     </div>
   )
 }
