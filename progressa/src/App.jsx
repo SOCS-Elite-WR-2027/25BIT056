@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Menu, Search, Plus, Send, CheckCircle2, Database, Copy, Check } from 'lucide-react'
 import Sidebar from './components/Sidebar'
 import StatCards from './components/StatCards'
+import AnalyticsCharts from './components/AnalyticsCharts'
 import InitiativeCard from './components/InitiativeCard'
 import InitiativeModal from './components/InitiativeModal'
 import DetailDrawer from './components/DetailDrawer'
@@ -314,6 +315,11 @@ export default function App() {
           ) : activeTab === 'dashboard' ? (
             <div className="space-y-6">
               <StatCards initiatives={initiatives} />
+
+              <AnalyticsCharts
+                initiatives={initiatives}
+                onSelectInitiative={(id) => setSelectedId(id)}
+              />
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm lg:col-span-2">
