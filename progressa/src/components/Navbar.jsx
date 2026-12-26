@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Leaf, Menu, X, LayoutDashboard } from 'lucide-react'
+import { Leaf, Menu, X, LayoutDashboard, LogOut } from 'lucide-react'
+import { useAuth } from '../lib/authContext'
 
 const PUBLIC_LINKS = [
   { label: 'Home', to: '/' },
@@ -9,7 +10,14 @@ const PUBLIC_LINKS = [
 ]
 
 export default function Navbar({ currentPath, navigate, onOpenAuth }) {
+  const { user, signOut } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  const handleLogout = async () => {
+    setMobileOpen(false)
+    await signOut()
+    navigate('/')
+  }
 
   const handleNav = (to) => {
     setMobileOpen(false)
@@ -65,18 +73,35 @@ export default function Navbar({ currentPath, navigate, onOpenAuth }) {
 
         {/* Desktop Auth Buttons */}
         <div className="hidden items-center gap-2.5 md:flex">
-          <button
-            onClick={() => onOpenAuth('login')}
-            className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
-          >
-            Log In
-          </button>
-          <button
-            onClick={() => onOpenAuth('signup')}
-            className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
-          >
-            Sign Up
-          </button>
+          {user ? (
+            <>
+              <span className="max-w-[160px] truncate text-xs font-medium text-slate-600">
+                {user.user_metadata?.full_name || user.email}
+              </span>
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700"
+              >
+                <LogOut className="h-4 w-4" />
+                Log Out
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => onOpenAuth('login')}
+                className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                Log In
+              </button>
+              <button
+                onClick={() => onOpenAuth('signup')}
+                className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+              >
+                Sign Up
+              </button>
+            </>
+          )}
         </div>
 
         {/* Mobile Hamburger */}

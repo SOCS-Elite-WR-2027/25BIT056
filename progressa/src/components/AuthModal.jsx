@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { X, Leaf, Mail, Lock, User } from 'lucide-react'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
+import { useAuth } from '../lib/authContext'
 
 export default function AuthModal({ open, initialMode = 'login', onClose, onSuccess }) {
+  const { signIn } = useAuth()
   const [mode, setMode] = useState(initialMode)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -30,13 +32,12 @@ export default function AuthModal({ open, initialMode = 'login', onClose, onSucc
           if (err) throw err
           setMessage('Account created! Check your email to verify, or continue to the dashboard.')
         } else {
-          const { error: err } = await supabase.auth.signInWithPassword({ email, password })
-          if (err) throw err
+          await signIn(email, password)
           onSuccess?.({ email, name })
           onClose()
         }
       } else {
-        // Demo mode: sign in immediately
+        await signIn(email, password)
         onSuccess?.({ email, name: name || email.split('@')[0] || 'Community Member' })
         onClose()
       }
