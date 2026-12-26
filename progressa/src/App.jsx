@@ -5,6 +5,7 @@ import StatCards from './components/StatCards'
 import AnalyticsCharts from './components/AnalyticsCharts'
 import InitiativeCard from './components/InitiativeCard'
 import InitiativesTable from './components/InitiativesTable'
+import InitiativeDetailPage from './components/InitiativeDetailPage'
 import InitiativeModal from './components/InitiativeModal'
 import DetailDrawer from './components/DetailDrawer'
 import HomePage from './components/HomePage'
@@ -36,20 +37,28 @@ export default function App() {
   const [authModal, setAuthModal] = useState({ open: false, mode: 'login' })
   const [mobileOpen, setMobileOpen] = useState(false)
 
+  const detailId = path.startsWith('/initiatives/') ? path.split('/initiatives/')[1] : null
+  const detailInitiative = useMemo(
+    () => (detailId ? initiatives.find((i) => i.id === detailId) || null : null),
+    [initiatives, detailId]
+  )
+
   const activeTab =
-    path === '/admin'
-      ? 'admin'
-      : path === '/member'
-        ? 'member'
-        : path === '/initiatives'
-          ? 'initiatives'
-          : path === '/activity'
-            ? 'activity'
-            : path === '/profile'
-              ? 'profile'
-              : path === '/setup'
-                ? 'setup'
-                : 'dashboard'
+    detailId
+      ? 'initiative_detail'
+      : path === '/admin'
+        ? 'admin'
+        : path === '/member'
+          ? 'member'
+          : path === '/initiatives'
+            ? 'initiatives'
+            : path === '/activity'
+              ? 'activity'
+              : path === '/profile'
+                ? 'profile'
+                : path === '/setup'
+                  ? 'setup'
+                  : 'dashboard'
 
   const setActiveTab = (tab) => {
     const map = {
@@ -275,6 +284,7 @@ export default function App() {
                 {activeTab === 'admin' && 'Admin Dashboard'}
                 {activeTab === 'member' && 'Member Dashboard'}
                 {activeTab === 'initiatives' && 'Initiatives Directory'}
+                {activeTab === 'initiative_detail' && 'Initiative Details'}
                 {activeTab === 'activity' && 'Activity Feed'}
                 {activeTab === 'profile' && 'My Profile'}
                 {activeTab === 'setup' && 'Supabase & PostgreSQL Setup'}
@@ -394,6 +404,26 @@ export default function App() {
               updates={updates}
               onSelectInitiative={(id) => setSelectedId(id)}
             />
+          ) : activeTab === 'initiative_detail' ? (
+            <InitiativeDetailPage
+              initiative={detailInitiative}
+              updates={updates}
+              onBack={() => navigate('/initiatives')}
+              onEdit={(item) => {
+                setEditingItem(item)
+                setModalOpen(true)
+              }}
+              onDelete={async (id) => {
+                await handleDeleteInitiative(id)
+                navigate('/initiatives')
+              }}
+              onToggleMilestone={handleToggleMilestone}
+              onAddMilestone={handleAddMilestone}
+              onPostUpdate={async (payload) => {
+                const created = await createUpdate(payload)
+                setUpdates((prev) => [created, ...prev])
+              }}
+            />
           ) : activeTab === 'initiatives' ? (
             <div className="space-y-5">
               <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
@@ -447,7 +477,7 @@ export default function App() {
               ) : (
                 <InitiativesTable
                   initiatives={filteredInitiatives}
-                  onSelect={(i) => setSelectedId(i.id)}
+                  onSelect={(i) => navigate(`/initiatives/${i.id}`)}
                 />
               )}
             </div>
