@@ -54,6 +54,7 @@ export async function createInitiative(payload) {
     priority: payload.priority || 'Medium',
     lead_name: payload.lead_name,
     location: payload.location || '',
+    start_date: payload.start_date || null,
     target_date: payload.target_date || null,
     progress: Number(payload.progress) || 0,
     budget_allocated: Number(payload.budget_allocated) || 0,

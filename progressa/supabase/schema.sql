@@ -13,6 +13,7 @@ create table if not exists public.initiatives (
   priority text not null default 'Medium' check (priority in ('Low', 'Medium', 'High')),
   lead_name text not null,
   location text default '',
+  start_date date,
   target_date date,
   progress integer not null default 0 check (progress >= 0 and progress <= 100),
   budget_allocated numeric(12, 2) default 0,

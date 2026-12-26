@@ -10,6 +10,7 @@ const EMPTY_FORM = {
   priority: 'Medium',
   lead_name: '',
   location: '',
+  start_date: '',
   target_date: '',
   progress: 0,
   budget_allocated: '',
@@ -123,12 +124,14 @@ export default function InitiativeModal({ open, onClose, onSave, initialData }) 
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Project Lead *</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Assigned Coordinator *
+              </label>
               <input
                 required
                 value={form.lead_name}
                 onChange={(e) => update('lead_name', e.target.value)}
-                placeholder="Lead organizer name"
+                placeholder="Coordinator name"
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none"
               />
             </div>
@@ -143,9 +146,18 @@ export default function InitiativeModal({ open, onClose, onSave, initialData }) 
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Target Date</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Start Date</label>
+              <input
+                type="date"
+                value={form.start_date || ''}
+                onChange={(e) => update('start_date', e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Deadline</label>
               <input
                 type="date"
                 value={form.target_date || ''}
@@ -153,6 +165,9 @@ export default function InitiativeModal({ open, onClose, onSave, initialData }) 
                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">Volunteers</label>
               <input
