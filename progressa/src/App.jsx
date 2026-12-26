@@ -10,6 +10,7 @@ import AboutPage from './components/AboutPage'
 import RegisterPage from './components/RegisterPage'
 import ProfilePage from './components/ProfilePage'
 import AdminDashboard from './components/AdminDashboard'
+import MemberDashboard from './components/MemberDashboard'
 import AuthModal from './components/AuthModal'
 import Navbar from './components/Navbar'
 import { useRouter } from './lib/router'
@@ -36,20 +37,23 @@ export default function App() {
   const activeTab =
     path === '/admin'
       ? 'admin'
-      : path === '/initiatives'
-        ? 'initiatives'
-        : path === '/activity'
-          ? 'activity'
-          : path === '/profile'
-            ? 'profile'
-            : path === '/setup'
-              ? 'setup'
-              : 'dashboard'
+      : path === '/member'
+        ? 'member'
+        : path === '/initiatives'
+          ? 'initiatives'
+          : path === '/activity'
+            ? 'activity'
+            : path === '/profile'
+              ? 'profile'
+              : path === '/setup'
+                ? 'setup'
+                : 'dashboard'
 
   const setActiveTab = (tab) => {
     const map = {
       dashboard: '/dashboard',
       admin: '/admin',
+      member: '/member',
       initiatives: '/initiatives',
       activity: '/activity',
       profile: '/profile',
@@ -267,6 +271,7 @@ export default function App() {
               <h2 className="text-lg font-bold tracking-tight text-slate-900">
                 {activeTab === 'dashboard' && 'Community Overview'}
                 {activeTab === 'admin' && 'Admin Dashboard'}
+                {activeTab === 'member' && 'Member Dashboard'}
                 {activeTab === 'initiatives' && 'Initiatives Directory'}
                 {activeTab === 'activity' && 'Activity Feed'}
                 {activeTab === 'profile' && 'My Profile'}
@@ -374,6 +379,12 @@ export default function App() {
           ) : activeTab === 'admin' ? (
             <AdminDashboard
               initiatives={initiatives}
+              onSelectInitiative={(id) => setSelectedId(id)}
+            />
+          ) : activeTab === 'member' ? (
+            <MemberDashboard
+              initiatives={initiatives}
+              updates={updates}
               onSelectInitiative={(id) => setSelectedId(id)}
             />
           ) : activeTab === 'initiatives' ? (
