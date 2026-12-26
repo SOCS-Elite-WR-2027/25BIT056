@@ -5,6 +5,8 @@ import StatCards from './components/StatCards'
 import InitiativeCard from './components/InitiativeCard'
 import InitiativeModal from './components/InitiativeModal'
 import DetailDrawer from './components/DetailDrawer'
+import HomePage from './components/HomePage'
+import AuthModal from './components/AuthModal'
 import { isSupabaseConfigured } from './lib/supabase'
 import { CATEGORIES, STATUSES } from './lib/seedData'
 import {
@@ -19,6 +21,8 @@ import {
 } from './lib/dataService'
 
 export default function App() {
+  const [view, setView] = useState('home')
+  const [authModal, setAuthModal] = useState({ open: false, mode: 'login' })
   const [activeTab, setActiveTab] = useState('dashboard')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [initiatives, setInitiatives] = useState([])
@@ -128,6 +132,23 @@ export default function App() {
     return { cat, count: items.length, avg }
   })
 
+  if (view === 'home') {
+    return (
+      <>
+        <HomePage
+          onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
+          onEnterDashboard={() => setView('app')}
+        />
+        <AuthModal
+          open={authModal.open}
+          initialMode={authModal.mode}
+          onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
+          onSuccess={() => setView('app')}
+        />
+      </>
+    )
+  }
+
   return (
     <div className="flex min-h-screen bg-slate-50">
       <Sidebar
@@ -162,16 +183,24 @@ export default function App() {
             </div>
           </div>
 
-          <button
-            onClick={() => {
-              setEditingItem(null)
-              setModalOpen(true)
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-500"
-          >
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">New Initiative</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => setView('home')}
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            >
+              Home
+            </button>
+            <button
+              onClick={() => {
+                setEditingItem(null)
+                setModalOpen(true)
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-500"
+            >
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline">New Initiative</span>
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
