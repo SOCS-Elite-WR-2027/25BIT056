@@ -69,7 +69,7 @@ const STATS = [
   { value: '28', label: 'Partner Neighborhoods' },
 ]
 
-export default function HomePage({ onOpenAuth, onEnterDashboard }) {
+export default function HomePage({ onOpenAuth, onEnterDashboard, onOpenAbout }) {
   const [mobileMenu, setMobileMenu] = useState(false)
   const [contact, setContact] = useState({ name: '', email: '', message: '' })
   const [sent, setSent] = useState(false)
@@ -95,9 +95,9 @@ export default function HomePage({ onOpenAuth, onEnterDashboard }) {
           </a>
 
           <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
-            <a href="#about" className="transition hover:text-brand-600">
+            <button onClick={onOpenAbout} className="transition hover:text-brand-600">
               About Us
-            </a>
+            </button>
             <a href="#features" className="transition hover:text-brand-600">
               Features
             </a>
@@ -133,9 +133,15 @@ export default function HomePage({ onOpenAuth, onEnterDashboard }) {
         {mobileMenu && (
           <div className="border-t border-slate-100 bg-white px-4 py-4 md:hidden">
             <div className="flex flex-col space-y-3 text-sm font-medium text-slate-700">
-              <a href="#about" onClick={() => setMobileMenu(false)} className="hover:text-brand-600">
+              <button
+                onClick={() => {
+                  setMobileMenu(false)
+                  onOpenAbout?.()
+                }}
+                className="text-left hover:text-brand-600"
+              >
                 About Us
-              </a>
+              </button>
               <a href="#features" onClick={() => setMobileMenu(false)} className="hover:text-brand-600">
                 Features
               </a>

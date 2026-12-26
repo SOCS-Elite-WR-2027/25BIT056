@@ -6,6 +6,7 @@ import InitiativeCard from './components/InitiativeCard'
 import InitiativeModal from './components/InitiativeModal'
 import DetailDrawer from './components/DetailDrawer'
 import HomePage from './components/HomePage'
+import AboutPage from './components/AboutPage'
 import AuthModal from './components/AuthModal'
 import { isSupabaseConfigured } from './lib/supabase'
 import { CATEGORIES, STATUSES } from './lib/seedData'
@@ -132,12 +133,31 @@ export default function App() {
     return { cat, count: items.length, avg }
   })
 
+  if (view === 'about') {
+    return (
+      <>
+        <AboutPage
+          onBackHome={() => setView('home')}
+          onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
+          onEnterDashboard={() => setView('app')}
+        />
+        <AuthModal
+          open={authModal.open}
+          initialMode={authModal.mode}
+          onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
+          onSuccess={() => setView('app')}
+        />
+      </>
+    )
+  }
+
   if (view === 'home') {
     return (
       <>
         <HomePage
           onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
           onEnterDashboard={() => setView('app')}
+          onOpenAbout={() => setView('about')}
         />
         <AuthModal
           open={authModal.open}
