@@ -18,6 +18,7 @@ import AdminDashboard from './components/AdminDashboard'
 import MemberDashboard from './components/MemberDashboard'
 import AuthModal from './components/AuthModal'
 import Navbar from './components/Navbar'
+import NotificationBell from './components/NotificationBell'
 import { useRouter } from './lib/router'
 import { useAuth } from './lib/authContext'
 import { isSupabaseConfigured } from './lib/supabase'
@@ -322,6 +323,11 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <NotificationBell
+              initiatives={initiatives}
+              updates={updates}
+              onSelectInitiative={(id) => navigate(`/initiatives/${id}`)}
+            />
             <button
               onClick={() => navigate('/')}
               className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
