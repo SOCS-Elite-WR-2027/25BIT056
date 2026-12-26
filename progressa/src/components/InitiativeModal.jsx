@@ -21,10 +21,12 @@ const EMPTY_FORM = {
 export default function InitiativeModal({ open, onClose, onSave, initialData }) {
   const [form, setForm] = useState(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     if (open) {
       setForm(initialData ? { ...EMPTY_FORM, ...initialData } : EMPTY_FORM)
+      setError('')
     }
   }, [open, initialData])
 
@@ -32,11 +34,29 @@ export default function InitiativeModal({ open, onClose, onSave, initialData }) 
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!form.title.trim() || !form.lead_name.trim()) return
+    setError('')
+    if (!form.title.trim()) {
+      setError('Initiative title is required.')
+      return
+    }
+    if (!form.lead_name.trim()) {
+      setError('Assigned coordinator is required.')
+      return
+    }
+    if (form.start_date && form.target_date && form.target_date < form.start_date) {
+      setError('Deadline cannot be earlier than the start date.')
+      return
+    }
+    if (Number(form.budget_allocated) < 0 || Number(form.budget_spent) < 0) {
+      setError('Budget amounts cannot be negative.')
+      return
+    }
     setSaving(true)
     try {
       await onSave(form)
       onClose()
+    } catch (err) {
+      setError(err.message || 'Could not save initiative.')
     } finally {
       setSaving(false)
     }
@@ -61,6 +81,11 @@ export default function InitiativeModal({ open, onClose, onSave, initialData }) 
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          {error && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+              {error}
+            </div>
+          )}
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">Title *</label>
             <input

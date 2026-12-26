@@ -15,6 +15,9 @@ import {
   History,
 } from 'lucide-react'
 
+import { useAuth } from '../lib/authContext'
+import { hasPermission } from '../lib/roles'
+
 const STATUS_STYLES = {
   Active: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   Planned: 'bg-sky-50 text-sky-700 ring-sky-200',
@@ -32,6 +35,10 @@ export default function InitiativeDetailPage({
   onAddMilestone,
   onPostUpdate,
 }) {
+  const { role } = useAuth()
+  const canEdit = hasPermission(role, 'edit_initiative')
+  const canDelete = hasPermission(role, 'delete_initiative')
+
   const [taskTitle, setTaskTitle] = useState('')
   const [taskDue, setTaskDue] = useState('')
   const [updateMsg, setUpdateMsg] = useState('')
@@ -109,20 +116,32 @@ export default function InitiativeDetailPage({
         </button>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => onEdit(initiative)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
-          >
-            <Edit3 className="h-4 w-4" />
-            Edit
-          </button>
-          <button
-            onClick={() => onDelete(initiative.id)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
-          >
-            <Trash2 className="h-4 w-4" />
-            Delete
-          </button>
+          {canEdit && (
+            <button
+              onClick={() => onEdit(initiative)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+            >
+              <Edit3 className="h-4 w-4" />
+              Edit
+            </button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => {
+                if (
+                  window.confirm(
+                    `Are you sure you want to permanently delete "${initiative.title}"? This action cannot be undone.`
+                  )
+                ) {
+                  onDelete(initiative.id)
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete
+            </button>
+          )}
         </div>
       </div>
 
